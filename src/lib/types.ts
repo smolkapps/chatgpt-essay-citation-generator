@@ -78,8 +78,20 @@ export interface FormattedCitation {
   footnote?: string;
 }
 
+export type ValidationCode =
+  | "titleRequired"
+  | "noAuthor"
+  | "authorMissingFamily"
+  | "noYear"
+  | "journalRecommended"
+  | "urlRecommended"
+  | "newspaperRecommended"
+  | "publisherRecommended";
+
 /** Validation problem for a single source. */
 export interface ValidationIssue {
   field: keyof Source | "author";
+  code: ValidationCode;
+  /** English fallback; the UI localizes from `code`. */
   message: string;
 }

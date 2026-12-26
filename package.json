@@ -7,7 +7,8 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/postbuild-i18n.mjs && node scripts/check-built-site.mjs",
+    "translate": "python3 scripts/translate_i18n.py",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,6 +1,15 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { I18nProvider } from "../i18n/I18nContext";
+
+function renderApp() {
+  return render(
+    <I18nProvider>
+      <App />
+    </I18nProvider>,
+  );
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -11,7 +20,7 @@ afterEach(() => {
 
 describe("App", () => {
   it("renders the heading and the honesty notice", () => {
-    render(<App />);
+    renderApp();
     expect(
       screen.getByRole("heading", { name: /Citation & Bibliography Generator/i }),
     ).toBeInTheDocument();
@@ -19,12 +28,12 @@ describe("App", () => {
   });
 
   it("starts empty and shows the empty state", () => {
-    render(<App />);
+    renderApp();
     expect(screen.getByText(/No sources yet/i)).toBeInTheDocument();
   });
 
   it("adds a source, fills it in, and formats it in MLA", () => {
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /Add source/i }));
 
     const editor = screen.getByTestId("source-editor");
@@ -50,7 +59,7 @@ describe("App", () => {
   });
 
   it("reformats when the style switches to APA", () => {
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /Add source/i }));
     const editor = screen.getByTestId("source-editor");
     fireEvent.change(within(editor).getByLabelText("Author 1 last name"), {
@@ -72,19 +81,19 @@ describe("App", () => {
   });
 
   it("persists sources across remounts via localStorage", () => {
-    const { unmount } = render(<App />);
+    const { unmount } = renderApp();
     fireEvent.click(screen.getByRole("button", { name: /Add source/i }));
     fireEvent.change(screen.getByLabelText("Title"), {
       target: { value: "Persisted Title" },
     });
     unmount();
 
-    render(<App />);
+    renderApp();
     expect(screen.getByDisplayValue("Persisted Title")).toBeInTheDocument();
   });
 
   it("loads example sources from the empty state", () => {
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /example sources/i }));
 
     expect(screen.getAllByTestId("source-editor").length).toBeGreaterThanOrEqual(4);
@@ -98,7 +107,7 @@ describe("App", () => {
 
   it("clears all sources after confirmation", () => {
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /example sources/i }));
     fireEvent.click(screen.getByRole("button", { name: /Clear all/i }));
 
@@ -110,7 +119,7 @@ describe("App", () => {
 
   it("keeps sources when clearing is cancelled", () => {
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /example sources/i }));
     fireEvent.click(screen.getByRole("button", { name: /Clear all/i }));
 
@@ -119,7 +128,7 @@ describe("App", () => {
   });
 
   it("labels Chicago NB citations as footnotes", () => {
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /example sources/i }));
     fireEvent.click(screen.getByRole("radio", { name: /^Chicago 17th ed\. \(notes/i }));
 
@@ -130,7 +139,7 @@ describe("App", () => {
   });
 
   it("numbers IEEE in-text citations by sorted list position", () => {
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole("button", { name: /example sources/i }));
     fireEvent.click(screen.getByRole("radio", { name: /IEEE/i }));
 
@@ -140,7 +149,7 @@ describe("App", () => {
   });
 
   it("has a share button", () => {
-    render(<App />);
+    renderApp();
     expect(screen.getByRole("button", { name: /Share this tool/i })).toBeInTheDocument();
   });
 });

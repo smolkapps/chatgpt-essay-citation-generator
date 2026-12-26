@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://smolkapps.github.io/chatgpt-essay-citation-generator/sitemap.xml
+Sitemap: https://chatgpt-essay-citation-generator.apps.smolkin.org/sitemap.xml
+# LLMs: https://chatgpt-essay-citation-generator.apps.smolkin.org/llms.txt

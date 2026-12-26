@@ -1,0 +1,38 @@
+{
+  "id": "smolkin-app-citations",
+  "name": "Citation & Bibliography Generator",
+  "url": "https://smolkin.org/apps/citations/",
+  "hook": "Turn source details into a citation",
+  "notes": "No model or server is involved: the page formats citations in the browser. The live page calls itself Citation & Bibliography Generator; the portfolio name is CiteRight. The site doesn't put book titles in italics, so no caption calls the result correct. The short address redirects to the canonical chatgpt-essay-citation-generator.apps.smolkin.org.",
+  "theme": { "background": "#173a78", "text": "#ffffff", "pulse": "#f5a623" },
+  "viewport_width": { "16x9": 1200 },
+  "poster_at": 11,
+  "scenes": [
+    {
+      "type": "web",
+      "url": "https://chatgpt-essay-citation-generator.apps.smolkin.org/",
+      "ready": ".btn--primary",
+      "steps": [
+        { "do": "click", "target": ".btn--primary", "record": false },
+        { "do": "scroll", "target": ".segmented__btn", "offset": 18, "only": "16x9", "record": false },
+        { "do": "type", "target": "input[aria-label='Author 1 last name']", "text": "Carson", "only": "9x16", "record": false },
+        { "do": "type", "target": "input[aria-label='Author 1 first name']", "text": "Rachel", "only": "9x16", "record": false },
+        { "do": "scroll", "target": "input[aria-label='Author 1 last name']", "offset": 120, "only": "9x16", "record": false },
+        { "do": "pause", "seconds": 2.2 },
+        { "do": "type", "target": "input[aria-label='Author 1 last name']", "text": "Carson", "only": "16x9", "caption": "Fill in the author, title and publisher" },
+        { "do": "type", "target": "input[aria-label='Author 1 first name']", "text": "Rachel", "only": "16x9" },
+        { "do": "type", "target": "input[aria-label='Title']", "text": "Silent Spring", "caption": "Fill in the author, title and publisher" },
+        { "do": "type", "target": "input[aria-label='Year']", "text": "1962" },
+        { "do": "type", "target": "input[aria-label='Publisher']", "text": "Houghton Mifflin" },
+        { "do": "scroll", "target": ".col--output", "offset": 60, "only": "9x16", "caption": "Here's the entry in MLA style" },
+        { "do": "hover", "target": ".bib-item__entry", "only": "16x9", "caption": "Here's the entry in MLA style" },
+        { "do": "expect", "target": ".bib-item__entry", "text": "Carson, Rachel. Silent Spring. Houghton Mifflin, 1962." },
+        { "do": "pause", "seconds": 2.1 },
+        { "do": "click", "target": ".segmented__btn:nth-of-type(2)", "caption": "Switch to APA and it's reformatted" },
+        { "do": "scroll", "target": ".col--output", "offset": 60, "only": "9x16" },
+        { "do": "expect", "target": ".bib-item__entry", "text": "Carson, R. (1962)." },
+        { "do": "pause", "seconds": 2.4 }
+      ]
+    }
+  ]
+}

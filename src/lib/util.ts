@@ -189,44 +189,73 @@ export function isoToday(now: Date = new Date()): string {
 export function validateSource(s: Source): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   if (!has(s.title)) {
-    issues.push({ field: "title", message: "Title is required." });
+    issues.push({
+      field: "title",
+      code: "titleRequired",
+      message: "Title is required.",
+    });
   }
   const hasAuthor = s.authors.some((a) => has(a.family)) || has(s.organization);
   if (!hasAuthor) {
     issues.push({
       field: "author",
+      code: "noAuthor",
       message: "No author or organization — the work will be cited by title.",
     });
   }
   // Author entries that have a given name but no family name are malformed.
   for (const a of s.authors) {
     if (has(a.given) && !has(a.family)) {
-      issues.push({ field: "author", message: "An author has a first name but no last name." });
+      issues.push({
+        field: "author",
+        code: "authorMissingFamily",
+        message: "An author has a first name but no last name.",
+      });
       break;
     }
   }
   if (!has(s.year) && !has(s.publishedDate)) {
-    issues.push({ field: "year", message: "No year — APA will use “n.d.”." });
+    issues.push({
+      field: "year",
+      code: "noYear",
+      message: "No year — APA will use “n.d.”.",
+    });
   }
   switch (s.type) {
     case "journal":
       if (!has(s.container)) {
-        issues.push({ field: "container", message: "Journal name is recommended." });
+        issues.push({
+          field: "container",
+          code: "journalRecommended",
+          message: "Journal name is recommended.",
+        });
       }
       break;
     case "website":
       if (!has(s.url)) {
-        issues.push({ field: "url", message: "A URL is recommended for a website." });
+        issues.push({
+          field: "url",
+          code: "urlRecommended",
+          message: "A URL is recommended for a website.",
+        });
       }
       break;
     case "newspaper":
       if (!has(s.container)) {
-        issues.push({ field: "container", message: "Newspaper name is recommended." });
+        issues.push({
+          field: "container",
+          code: "newspaperRecommended",
+          message: "Newspaper name is recommended.",
+        });
       }
       break;
     case "book":
       if (!has(s.publisher)) {
-        issues.push({ field: "publisher", message: "Publisher is recommended for a book." });
+        issues.push({
+          field: "publisher",
+          code: "publisherRecommended",
+          message: "Publisher is recommended for a book.",
+        });
       }
       break;
   }

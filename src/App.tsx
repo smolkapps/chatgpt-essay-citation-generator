@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { SourceEditor } from "./components/SourceEditor";
+import { useI18n } from "./i18n/I18nContext";
 import {
   STYLES,
   bibliographyToText,
@@ -43,13 +45,35 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
+const STYLE_LABEL_KEYS = {
+  mla: "styleMla",
+  apa: "styleApa",
+  chicago: "styleChicago",
+  "chicago-ad": "styleChicagoAd",
+  ieee: "styleIeee",
+} as const;
+
+const STYLE_EDITION_KEYS = {
+  mla: "editionMla",
+  apa: "editionApa",
+  chicago: "editionChicago",
+  "chicago-ad": "editionChicagoAd",
+  ieee: "editionIeee",
+} as const;
+
+function listHeadingKey(style: CitationStyle) {
+  if (style === "mla") return "headingWorksCited" as const;
+  if (style === "chicago") return "headingBibliography" as const;
+  return "headingReferences" as const;
+}
+
 export default function App() {
+  const { t, messages } = useI18n();
   const [sources, setSources] = useState<Source[]>(() => loadSources());
   const [style, setStyle] = useState<CitationStyle>(() => loadStyle());
   const [copied, setCopied] = useState<string | null>(null);
   const copyTimer = useRef<number | undefined>(undefined);
 
-  // Persist on change.
   useEffect(() => {
     saveSources(sources);
   }, [sources]);
@@ -59,8 +83,8 @@ export default function App() {
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   const styleMeta = STYLES.find((s) => s.id === style)!;
-  // Chicago notes-bibliography cites with footnotes, not parentheticals.
   const usesFootnotes = style === "chicago";
+  const listHeading = t(listHeadingKey(style));
 
   const bibliography = useMemo(
     () => buildBibliography(sources, style),
@@ -75,11 +99,9 @@ export default function App() {
   const loadExamples = () => setSources((prev) => [...prev, ...exampleSources()]);
   const clearAll = () => {
     const n = sources.length;
-    if (
-      window.confirm(
-        `Remove ${n === 1 ? "your source" : `all ${n} sources`}? This cannot be undone.`,
-      )
-    ) {
+    const prompt =
+      n === 1 ? t("confirmClearOne") : t("confirmClearMany", { count: n });
+    if (window.confirm(prompt)) {
       setSources([]);
     }
   };
@@ -103,7 +125,7 @@ export default function App() {
       try {
         await navigator.share({
           title: document.title,
-          text: "Free citation & bibliography generator — MLA, APA, Chicago, and IEEE, entirely in your browser.",
+          text: messages.shareText,
           url,
         });
         return;
@@ -131,31 +153,37 @@ export default function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const taglineParts = messages.tagline.split("{own}");
+
   return (
     <div className="app">
+      <a className="skip-link" href="#sources">
+        {t("skipToSources")}
+      </a>
       <header className="app__header">
         <div>
-          <h1>Citation &amp; Bibliography Generator</h1>
+          <h1>{t("heading")}</h1>
           <p className="tagline">
-            Format <strong>your own</strong> sources in MLA, APA, Chicago, and IEEE — with
-            in-text citations. Everything runs in your browser; nothing is uploaded.
+            {taglineParts[0]}
+            <strong>{t("taglineOwn")}</strong>
+            {taglineParts[1] ?? ""}
           </p>
         </div>
-        <button type="button" className="btn" onClick={share}>
-          {copied === "__share__" ? "Link copied!" : "Share this tool"}
-        </button>
+        <div className="app__header-actions">
+          <LanguageSwitcher />
+          <button type="button" className="btn" onClick={share}>
+            {copied === "__share__" ? t("linkCopied") : t("share")}
+          </button>
+        </div>
       </header>
 
       <aside className="notice" role="note">
-        <strong>This is a citation tool, not an essay writer.</strong> It helps you cite the
-        sources you have actually read. It does not write papers for you, and writing tools
-        designed to produce work you submit as your own and to evade plagiarism detection are
-        not part of this project.
+        <strong>{t("noticeStrong")}</strong> {t("noticeBody")}
       </aside>
 
-      <section className="style-bar" aria-label="Citation style">
+      <section className="style-bar" aria-label={t("styleLabel")}>
         <span className="style-bar__label" id="style-label">
-          Style:
+          {t("styleLabel")}
         </span>
         <div className="segmented" role="radiogroup" aria-labelledby="style-label">
           {STYLES.map((s) => (
@@ -167,37 +195,34 @@ export default function App() {
               className={style === s.id ? "segmented__btn is-active" : "segmented__btn"}
               onClick={() => setStyle(s.id)}
             >
-              {s.label}
-              <small>{s.edition}</small>
+              {t(STYLE_LABEL_KEYS[s.id])}
+              <small>{t(STYLE_EDITION_KEYS[s.id])}</small>
             </button>
           ))}
         </div>
       </section>
 
       <main className="columns">
-        <section className="col col--sources" aria-label="Your sources">
+        <section className="col col--sources" id="sources" aria-label={t("sourcesHeading", { count: sources.length })}>
           <div className="col__head">
-            <h2>Your sources ({sources.length})</h2>
+            <h2>{t("sourcesHeading", { count: sources.length })}</h2>
             <div className="col__actions">
               {sources.length > 0 && (
                 <button type="button" className="btn btn--danger" onClick={clearAll}>
-                  Clear all
+                  {t("clearAll")}
                 </button>
               )}
               <button type="button" className="btn btn--primary" onClick={addSource}>
-                + Add source
+                {t("addSource")}
               </button>
             </div>
           </div>
 
           {sources.length === 0 && (
             <div className="empty-state">
-              <p className="empty">
-                No sources yet. Add the first reference you used — a book, journal article,
-                web page, or newspaper article — and the formatted citation appears instantly.
-              </p>
+              <p className="empty">{t("emptySources")}</p>
               <button type="button" className="btn" onClick={loadExamples}>
-                Try it with example sources
+                {t("tryExamples")}
               </button>
             </div>
           )}
@@ -216,9 +241,9 @@ export default function App() {
           </ol>
         </section>
 
-        <section className="col col--output" aria-label="Formatted citations">
+        <section className="col col--output" aria-label={listHeading}>
           <div className="col__head">
-            <h2>{styleMeta.listHeading}</h2>
+            <h2>{listHeading}</h2>
             {bibliography.length > 0 && (
               <div className="col__actions">
                 <button
@@ -226,10 +251,10 @@ export default function App() {
                   className="btn"
                   onClick={() => copy(fullList, "__all__")}
                 >
-                  {copied === "__all__" ? "Copied!" : "Copy all"}
+                  {copied === "__all__" ? t("copied") : t("copyAll")}
                 </button>
                 <button type="button" className="btn" onClick={downloadList}>
-                  Download .txt
+                  {t("downloadTxt")}
                 </button>
               </div>
             )}
@@ -237,9 +262,10 @@ export default function App() {
 
           {bibliography.length === 0 ? (
             <p className="empty">
-              Add a source with at least a title to see it formatted here — as a
-              sorted {styleMeta.listHeading} entry plus its{" "}
-              {usesFootnotes ? "footnote" : "in-text citation"}.
+              {t("emptyOutput", {
+                heading: listHeading,
+                kind: usesFootnotes ? t("kindFootnote") : t("kindInText"),
+              })}
             </p>
           ) : (
             <ul className="bib-list">
@@ -247,16 +273,18 @@ export default function App() {
                 const formatted = formatOneAt(source, style, i + 1);
                 return (
                   <li className="bib-item" key={source.id}>
-                    <p className="bib-item__entry">{text}</p>
+                    <p className="bib-item__entry" dir="ltr">
+                      {text}
+                    </p>
                     <div className="bib-item__intext">
                       <span className="bib-item__intext-label">
-                        {usesFootnotes ? "Footnote:" : "In-text:"}
+                        {usesFootnotes ? t("footnote") : t("inText")}
                       </span>
-                      <code>{formatted.inText}</code>
+                      <code dir="ltr">{formatted.inText}</code>
                       {formatted.inTextNarrative && (
                         <>
-                          <span className="bib-item__intext-label">Narrative:</span>
-                          <code>
+                          <span className="bib-item__intext-label">{t("narrative")}</span>
+                          <code dir="ltr">
                             {style === "apa"
                               ? formatted.inTextNarrative
                               : `${formatted.inTextNarrative} (…)`}
@@ -270,7 +298,7 @@ export default function App() {
                         className="btn btn--small"
                         onClick={() => copy(text, `${source.id}-bib`)}
                       >
-                        {copied === `${source.id}-bib` ? "Copied!" : "Copy entry"}
+                        {copied === `${source.id}-bib` ? t("copied") : t("copyEntry")}
                       </button>
                       <button
                         type="button"
@@ -278,10 +306,10 @@ export default function App() {
                         onClick={() => copy(formatted.inText, `${source.id}-it`)}
                       >
                         {copied === `${source.id}-it`
-                          ? "Copied!"
+                          ? t("copied")
                           : usesFootnotes
-                            ? "Copy footnote"
-                            : "Copy in-text"}
+                            ? t("copyFootnote")
+                            : t("copyInText")}
                       </button>
                     </div>
                   </li>
@@ -292,17 +320,16 @@ export default function App() {
         </section>
       </main>
 
-      {/* Announce copy feedback to screen readers without moving focus. */}
       <div role="status" aria-live="polite" className="visually-hidden">
-        {copied === "__share__" ? "Link copied to clipboard" : copied ? "Copied to clipboard" : ""}
+        {copied === "__share__"
+          ? t("linkCopiedClipboard")
+          : copied
+            ? t("copiedClipboard")
+            : ""}
       </div>
 
       <footer className="app__footer">
-        <p>
-          Always check formatted citations against an authoritative guide
-          (Purdue OWL, your style manual, your instructor). Citation styles have edge cases this
-          tool does not cover. MIT-licensed; runs entirely offline.
-        </p>
+        <p>{t("footer")}</p>
       </footer>
     </div>
   );

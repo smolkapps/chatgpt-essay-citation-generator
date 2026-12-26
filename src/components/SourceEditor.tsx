@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { useI18n } from "../i18n/I18nContext";
+import { issueMessageKey } from "../i18n/issues";
 import type { Person, Source, SourceType, ValidationIssue } from "../lib/types";
 
 interface Props {
@@ -8,14 +10,16 @@ interface Props {
   onRemove: () => void;
 }
 
-const TYPE_OPTIONS: ReadonlyArray<{ value: SourceType; label: string }> = [
-  { value: "book", label: "Book" },
-  { value: "journal", label: "Journal article" },
-  { value: "website", label: "Web page" },
-  { value: "newspaper", label: "Newspaper article" },
+const TYPE_OPTIONS: ReadonlyArray<{
+  value: SourceType;
+  labelKey: "typeBook" | "typeJournal" | "typeWebsite" | "typeNewspaper";
+}> = [
+  { value: "book", labelKey: "typeBook" },
+  { value: "journal", labelKey: "typeJournal" },
+  { value: "website", labelKey: "typeWebsite" },
+  { value: "newspaper", labelKey: "typeNewspaper" },
 ];
 
-/** Which optional fields make sense for each source type. */
 function fieldsFor(type: SourceType): ReadonlySet<keyof Source> {
   const common = new Set<keyof Source>(["title", "year"]);
   switch (type) {
@@ -31,6 +35,7 @@ function fieldsFor(type: SourceType): ReadonlySet<keyof Source> {
 }
 
 export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
+  const { t } = useI18n();
   const baseId = useId();
   const show = fieldsFor(source.type);
 
@@ -46,22 +51,24 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
   const removeAuthor = (i: number) =>
     onChange({ ...source, authors: source.authors.filter((_, idx) => idx !== i) });
 
-  const issueFor = (field: ValidationIssue["field"]) =>
-    issues.find((x) => x.field === field)?.message;
+  const issueFor = (field: ValidationIssue["field"]) => {
+    const issue = issues.find((x) => x.field === field);
+    return issue ? t(issueMessageKey(issue)) : undefined;
+  };
 
   return (
     <fieldset className="source-editor" data-testid="source-editor">
       <div className="source-editor__head">
         <label className="field field--type">
-          <span>Source type</span>
+          <span>{t("sourceType")}</span>
           <select
-            aria-label="Source type"
+            aria-label={t("sourceType")}
             value={source.type}
             onChange={(e) => set("type", e.target.value as SourceType)}
           >
             {TYPE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.labelKey)}
               </option>
             ))}
           </select>
@@ -69,33 +76,33 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         <button
           type="button"
           className="btn btn--danger"
-          aria-label="Remove this source"
+          aria-label={t("removeSource")}
           onClick={onRemove}
         >
-          Remove
+          {t("remove")}
         </button>
       </div>
 
       <fieldset className="authors">
-        <legend>Authors</legend>
+        <legend>{t("authors")}</legend>
         {source.authors.map((a, i) => (
           <div className="author-row" key={`${baseId}-author-${i}`}>
             <input
-              aria-label={`Author ${i + 1} last name`}
-              placeholder="Last name"
+              aria-label={t("authorLastAria", { n: i + 1 })}
+              placeholder={t("lastName")}
               value={a.family}
               onChange={(e) => setAuthor(i, { family: e.target.value })}
             />
             <input
-              aria-label={`Author ${i + 1} first name`}
-              placeholder="First name(s)"
+              aria-label={t("authorFirstAria", { n: i + 1 })}
+              placeholder={t("firstNames")}
               value={a.given ?? ""}
               onChange={(e) => setAuthor(i, { given: e.target.value })}
             />
             <input
-              aria-label={`Author ${i + 1} suffix`}
+              aria-label={t("authorSuffixAria", { n: i + 1 })}
               className="input--suffix"
-              placeholder="Suffix"
+              placeholder={t("suffix")}
               value={a.suffix ?? ""}
               onChange={(e) => setAuthor(i, { suffix: e.target.value })}
             />
@@ -103,7 +110,7 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
               <button
                 type="button"
                 className="btn btn--small"
-                aria-label={`Remove author ${i + 1}`}
+                aria-label={t("removeAuthorAria", { n: i + 1 })}
                 onClick={() => removeAuthor(i)}
               >
                 ✕
@@ -112,13 +119,13 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
           </div>
         ))}
         <button type="button" className="btn btn--small" onClick={addAuthor}>
-          + Add author
+          {t("addAuthor")}
         </button>
         <label className="field">
-          <span>Organization (group author, optional)</span>
+          <span>{t("organization")}</span>
           <input
-            aria-label="Organization"
-            placeholder="e.g. World Health Organization"
+            aria-label={t("organizationAria")}
+            placeholder={t("organizationPlaceholder")}
             value={source.organization ?? ""}
             onChange={(e) => set("organization", e.target.value)}
           />
@@ -127,10 +134,10 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
       </fieldset>
 
       <label className="field">
-        <span>Title{source.type === "book" ? " (book)" : ""}</span>
+        <span>{source.type === "book" ? t("titleBook") : t("title")}</span>
         <input
-          aria-label="Title"
-          placeholder="Title of the work"
+          aria-label={t("titleAria")}
+          placeholder={t("titlePlaceholder")}
           value={source.title}
           onChange={(e) => set("title", e.target.value)}
         />
@@ -141,13 +148,13 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         <label className="field">
           <span>
             {source.type === "journal"
-              ? "Journal name"
+              ? t("journalName")
               : source.type === "newspaper"
-                ? "Newspaper name"
-                : "Website / publisher name"}
+                ? t("newspaperName")
+                : t("websiteName")}
           </span>
           <input
-            aria-label="Container"
+            aria-label={t("containerAria")}
             value={source.container ?? ""}
             onChange={(e) => set("container", e.target.value)}
           />
@@ -158,11 +165,12 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
       <div className="field-grid">
         {show.has("year") && (
           <label className="field">
-            <span>Year</span>
+            <span>{t("year")}</span>
             <input
-              aria-label="Year"
+              aria-label={t("yearAria")}
               placeholder="2024"
               inputMode="numeric"
+              dir="ltr"
               value={source.year ?? ""}
               onChange={(e) => set("year", e.target.value)}
             />
@@ -171,9 +179,9 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("publisher") && (
           <label className="field">
-            <span>Publisher</span>
+            <span>{t("publisher")}</span>
             <input
-              aria-label="Publisher"
+              aria-label={t("publisherAria")}
               value={source.publisher ?? ""}
               onChange={(e) => set("publisher", e.target.value)}
             />
@@ -182,9 +190,10 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("volume") && (
           <label className="field">
-            <span>Volume</span>
+            <span>{t("volume")}</span>
             <input
-              aria-label="Volume"
+              aria-label={t("volumeAria")}
+              dir="ltr"
               value={source.volume ?? ""}
               onChange={(e) => set("volume", e.target.value)}
             />
@@ -192,9 +201,10 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("issue") && (
           <label className="field">
-            <span>Issue</span>
+            <span>{t("issue")}</span>
             <input
-              aria-label="Issue"
+              aria-label={t("issueAria")}
+              dir="ltr"
               value={source.issue ?? ""}
               onChange={(e) => set("issue", e.target.value)}
             />
@@ -202,10 +212,11 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("pages") && (
           <label className="field">
-            <span>Pages</span>
+            <span>{t("pages")}</span>
             <input
-              aria-label="Pages"
+              aria-label={t("pagesAria")}
               placeholder="12-34"
+              dir="ltr"
               value={source.pages ?? ""}
               onChange={(e) => set("pages", e.target.value)}
             />
@@ -213,10 +224,11 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("publishedDate") && (
           <label className="field">
-            <span>Publication date</span>
+            <span>{t("publicationDate")}</span>
             <input
-              aria-label="Publication date"
+              aria-label={t("publicationDateAria")}
               type="date"
+              dir="ltr"
               value={source.publishedDate ?? ""}
               onChange={(e) => set("publishedDate", e.target.value)}
             />
@@ -224,10 +236,11 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("accessed") && (
           <label className="field">
-            <span>Date accessed</span>
+            <span>{t("dateAccessed")}</span>
             <input
-              aria-label="Date accessed"
+              aria-label={t("dateAccessedAria")}
               type="date"
+              dir="ltr"
               value={source.accessed ?? ""}
               onChange={(e) => set("accessed", e.target.value)}
             />
@@ -235,10 +248,11 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("doi") && (
           <label className="field">
-            <span>DOI</span>
+            <span>{t("doi")}</span>
             <input
-              aria-label="DOI"
+              aria-label={t("doiAria")}
               placeholder="10.1000/xyz123"
+              dir="ltr"
               value={source.doi ?? ""}
               onChange={(e) => set("doi", e.target.value)}
             />
@@ -246,10 +260,11 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
         )}
         {show.has("url") && (
           <label className="field field--wide">
-            <span>URL</span>
+            <span>{t("url")}</span>
             <input
-              aria-label="URL"
+              aria-label={t("urlAria")}
               placeholder="https://example.com/article"
+              dir="ltr"
               value={source.url ?? ""}
               onChange={(e) => set("url", e.target.value)}
             />

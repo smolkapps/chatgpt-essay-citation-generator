@@ -38,5 +38,9 @@ logs/
 # TS build info
 *.tsbuildinfo
 
+# local QA / translation scratch
+.chrome-qa/
+.preserve-local/
+
 # npm auth/config — never commit
 .npmrc

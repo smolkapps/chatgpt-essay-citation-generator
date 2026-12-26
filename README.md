@@ -55,6 +55,10 @@ you have read is a legitimate, boring, valuable chore. That's the whole app.
 - **Dark mode** (follows the system preference) and a mobile-friendly layout.
 - **Installable:** ships a web app manifest and a full icon set, and works
   offline once loaded — there are no network calls at all.
+- **23 locales**, including Arabic and Hebrew (RTL), Taiwan Traditional Chinese,
+  and Burmese. The interface chrome is translated; MLA / APA / Chicago / IEEE
+  citation output stays in the official style syntax, with DOI and URL strings
+  isolated left-to-right.
 
 ## Caveat
 
@@ -97,10 +101,14 @@ scripts/
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run build        # type-check (tsc -b) + production build to dist/
+npm run build        # type-check, Vite build, 23-locale postbuild, site checks
 npm test             # run the vitest suite once
 npm run test:watch   # watch mode
+npm run translate    # refresh non-English catalogs (needs the local Nebius key file)
 ```
+
+Live app: https://chatgpt-essay-citation-generator.apps.smolkin.org/
+
 
 The PNG icons and the Open Graph image in `public/` are generated from the SVG
 artwork by `scripts/generate-assets.mjs` (requires a local Chromium; see the
