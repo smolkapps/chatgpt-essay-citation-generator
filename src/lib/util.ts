@@ -346,7 +346,7 @@ const KNOWN_PROPER_COMPOUNDS = new Set([
   "bury-st-edmunds", "sault-ste-marie", "stratford-upon-avon",
   "newcastle-upon-tyne", "weston-super-mare", "boulogne-sur-mer",
   "neuilly-sur-seine", "port-au-prince", "aix-en-provence",
-  "saint-germain-des-prés", "rio-de-janeiro", "merleau-ponty", "coca-cola",
+  "saint-germain-des-prés", "rio-de-janeiro", "pas-de-calais", "merleau-ponty", "coca-cola",
   "asian-american", "native-american", "latin-american", "japanese-american",
   "chinese-american", "italian-american", "irish-american", "german-american",
   "polish-american", "jewish-american", "korean-american", "indian-american",
@@ -380,7 +380,9 @@ const ORDINARY_MULTI_PART = new Set([
   "fin-de-siècle", "fin-de-siecle",
   "mise-en-scène", "mise-en-scene", "mises-en-scène", "mises-en-scene",
   "mise-en-abyme", "mise-en-place", "mise-en-page",
-  "cul-de-sac", "culs-de-sac",
+  "cul-de-sac", "culs-de-sac", "cul-de-sacs",
+  "cri-du-chat", "café-au-lait", "cafe-au-lait",
+  "auto-da-fé", "auto-da-fe", "chemin-de-fer",
   "tour-de-force", "tours-de-force", "tour-de-table",
   "carte-de-visite", "cartes-de-visite",
   "pas-de-deux", "pas-de-trois",
@@ -508,7 +510,6 @@ function lowercaseOrdinaryHyphenTail(part: string): boolean {
 
 function isInitialsToken(word: string): boolean {
   const bare = word.replace(/^["“”'(]+/, "").replace(/[,;:)"”']+$/u, "");
-  if (/^\d+\.$/.test(bare)) return true;
   if (/^\p{L}\.$/u.test(bare)) return true;
   return /^(?:\p{L}\.){2,}$/u.test(bare) && !DOTTED_ABBREV.has(bare.toLowerCase());
 }
@@ -822,7 +823,9 @@ function hyphenMiddleCores(heads: string[]): string[] {
 
 function isOrdinaryMultiPartCompound(word: string): boolean {
   const key = compoundKey(word);
-  if (ORDINARY_MULTI_PART.has(key)) return true;
+  if (ORDINARY_MULTI_PART.has(key) || ORDINARY_MULTI_PART.has(key.replace(/['’]s$/, ""))) {
+    return true;
+  }
   if (KNOWN_PROPER_COMPOUNDS.has(key)) return false;
   const heads = splitHyphenParts(word);
   if (heads.length < 3) return false;
@@ -844,15 +847,32 @@ function hasNameHyphenConnective(heads: string[]): boolean {
   return hyphenMiddleCores(heads).some((core) => NAME_HYPHEN_CONNECTIVES.has(core));
 }
 
-const PLACE_NAME_JOINERS = new Set([
-  "upon", "sur", "au", "aux", "en", "super", "des", "de", "du",
-  "les", "la", "le", "del", "di", "da", "am", "der", "den",
+const STRICT_PLACE_JOINERS = new Set([
+  "upon", "sur", "super", "am",
+]);
+
+const ROMANCE_PLACE_JOINERS = new Set([
+  "de", "du", "des", "la", "le", "les", "en", "au", "aux", "da", "di", "del",
+]);
+
+const PLACE_NAME_PREFIXES = new Set([
+  "saint", "sainte", "st", "ste", "notre", "port", "aix", "val",
+  "île", "ile", "château", "chateau", "mont", "bourg", "châlons", "chalons",
+  "salon", "villeneuve", "fontaine", "clermont", "neuilly", "boulogne",
+  "côte", "cote", "rio", "são", "sao", "santa", "san", "ciudad",
+  "palma", "puerto", "costa", "frankfurt", "rothenburg", "freiburg",
 ]);
 
 function hasPlaceNameJoiner(word: string): boolean {
   const heads = splitHyphenParts(word);
   if (heads.length < 3) return false;
-  return hyphenMiddleCores(heads).some((core) => PLACE_NAME_JOINERS.has(core));
+  const middles = hyphenMiddleCores(heads);
+  if (middles.some((core) => STRICT_PLACE_JOINERS.has(core))) return true;
+  if (middles.some((core) => ROMANCE_PLACE_JOINERS.has(core))) {
+    const firstCore = wordCore(heads[0] ?? "").normalize("NFC").toLowerCase();
+    return PLACE_NAME_PREFIXES.has(firstCore);
+  }
+  return false;
 }
 
 function isMultiPartHyphenName(word: string): boolean {

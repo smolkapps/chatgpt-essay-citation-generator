@@ -1111,6 +1111,91 @@ describe("titleCase", () => {
     expect(sentenceCase("Pomme-de-Terre Farming")).toBe(
       "Pomme-de-terre farming",
     );
+    // Unlisted Romance-joined ordinary compounds default to lowercase at title/subtitle start
+    expect(
+      sentenceCase(
+        "Cri-du-Chat Syndrome: Revealing a Familial Atypical Deletion in 5p",
+      ),
+    ).toBe("Cri-du-chat syndrome: Revealing a familial atypical deletion in 5p");
+    expect(
+      sentenceCase(
+        "Café-au-Lait Macules: Are These Markers of Neoplasia of Genetic Origin?",
+      ),
+    ).toBe("Café-au-lait macules: Are these markers of neoplasia of genetic origin?");
+    expect(
+      sentenceCase("Cafe-au-Lait Spots of the Fundus in Neurofibromatosis"),
+    ).toBe("Cafe-au-lait spots of the fundus in neurofibromatosis");
+    expect(sentenceCase("Auto-da-Fé and Procession")).toBe(
+      "Auto-da-fé and procession",
+    );
+    expect(
+      sentenceCase("Computer Studies of Baccarat, I: Chemin-De-Fer"),
+    ).toBe("Computer studies of baccarat, I: Chemin-de-fer");
+    expect(sentenceCase("Pot-au-Feu Recipes")).toBe("Pot-au-feu recipes");
+    expect(sentenceCase("Vol-au-Vent Pastries")).toBe("Vol-au-vent pastries");
+    expect(sentenceCase("Arc-en-Ciel Optics")).toBe("Arc-en-ciel optics");
+    expect(sentenceCase("Croix-de-Guerre Recipients")).toBe(
+      "Croix-de-guerre recipients",
+    );
+    expect(sentenceCase("Coup-de-Foudre in Fiction")).toBe(
+      "Coup-de-foudre in fiction",
+    );
+    expect(sentenceCase("Crème-de-Menthe Cocktails")).toBe(
+      "Crème-de-menthe cocktails",
+    );
+    expect(sentenceCase("Crêpe-de-Chine Fabrics")).toBe(
+      "Crêpe-de-chine fabrics",
+    );
+    expect(sentenceCase("Valet-de-Chambre Memoirs")).toBe(
+      "Valet-de-chambre memoirs",
+    );
+    expect(sentenceCase("Lettre-de-Cachet Petitions")).toBe(
+      "Lettre-de-cachet petitions",
+    );
+    expect(sentenceCase("Rez-de-Chaussée Architecture")).toBe(
+      "Rez-de-chaussée architecture",
+    );
+    expect(sentenceCase("Mal-de-Debarquement Syndrome")).toBe(
+      "Mal-de-debarquement syndrome",
+    );
+    expect(sentenceCase("Cul-de-Sacs in Suburbia")).toBe(
+      "Cul-de-sacs in suburbia",
+    );
+    expect(sentenceCase("Fin-de-Siècle's Legacy in Art")).toBe(
+      "Fin-de-siècle's legacy in art",
+    );
+    expect(sentenceCase("The Fin-de-Siècle's Legacy in Art")).toBe(
+      "The fin-de-siècle's legacy in art",
+    );
+    // Place names with strict joiners or place-name prefixes still keep capitals
+    expect(sentenceCase("Saint-Denis-en-Val and the Loire")).toBe(
+      "Saint-Denis-en-Val and the loire",
+    );
+    expect(sentenceCase("Val-de-Marne Urban Planning")).toBe(
+      "Val-de-Marne urban planning",
+    );
+    expect(sentenceCase("Île-de-France Demographics")).toBe(
+      "Île-de-France demographics",
+    );
+    expect(sentenceCase("Frankfurt-am-Main in 1848")).toBe(
+      "Frankfurt-am-Main in 1848",
+    );
+    expect(sentenceCase("Notre-Dame-des-Landes Protests")).toBe(
+      "Notre-Dame-des-Landes protests",
+    );
+    expect(sentenceCase("Pas-de-Calais Coal Mining")).toBe(
+      "Pas-de-Calais coal mining",
+    );
+    // Numbered chapter prefixes preserve first capital of ordinary compounds
+    expect(sentenceCase("1. Fin-de-Siècle Gothic")).toBe(
+      "1. Fin-de-siècle gothic",
+    );
+    expect(sentenceCase("Vol. 2. Mise-en-Scène Studies")).toBe(
+      "Vol. 2. Mise-en-scène studies",
+    );
+    expect(sentenceCase("1. Peer-to-Peer Lending")).toBe(
+      "1. Peer-to-peer lending",
+    );
     expect(sentenceCase("Deciding whether Children Should Vote")).toBe(
       "Deciding whether children should vote",
     );
