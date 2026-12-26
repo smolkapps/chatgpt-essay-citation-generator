@@ -104,7 +104,7 @@ describe("Chicago bibliography (notes-bibliography)", () => {
       }),
     );
     expect(out).toBe(
-      "Lee, Amy. “On Memory.” Journal of Cognition 12, no. 3 (2019): 45-60.",
+      "Lee, Amy. “On Memory.” Journal of Cognition 12, no. 3 (2019): 45–60.",
     );
   });
 });
@@ -122,7 +122,7 @@ describe("Chicago footnotes", () => {
       }),
       1,
     );
-    expect(out).toBe("1. Malcolm Gladwell, The Tipping Point (Little, Brown, 2000), 12.");
+    expect(out).toBe("1. Malcolm Gladwell, The Tipping Point (Little, Brown, 2000).");
   });
 
   it("journal footnote uses the single cited page, not the range", () => {
@@ -140,7 +140,7 @@ describe("Chicago footnotes", () => {
       3,
     );
     expect(out).toBe(
-      "3. Amy Lee, “On Memory,” Journal of Cognition 12, no. 3 (2019): 45.",
+      "3. Amy Lee, “On Memory,” Journal of Cognition 12, no. 3 (2019).",
     );
   });
 });

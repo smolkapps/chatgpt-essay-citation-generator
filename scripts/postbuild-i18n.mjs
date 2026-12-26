@@ -96,9 +96,20 @@ function localizeAppHtml(html, code) {
     `<meta name="twitter:image:alt" content="${escapeHtml(msg.ogImageAlt)}" />`,
   );
   out = out.replace(
-    /<h1>Citation &amp; Bibliography Generator<\/h1>/,
+    /<h1>(?:Citation &amp; Bibliography Generator|CiteRight)<\/h1>/,
     `<h1>${escapeHtml(msg.heading)}</h1>`,
   );
+  if (!out.includes('property="og:site_name"')) {
+    out = out.replace(
+      '<meta property="og:type" content="website" />',
+      `<meta property="og:type" content="website" />\n    <meta property="og:site_name" content="${escapeHtml(msg.appName)}" />`,
+    );
+  } else {
+    out = out.replace(
+      /<meta property="og:site_name" content="[^"]*" \/>/,
+      `<meta property="og:site_name" content="${escapeHtml(msg.appName)}" />`,
+    );
+  }
   out = out.replace(
     /<p>\s*This app formats your sources[\s\S]*?<\/p>/,
     `<p>${escapeHtml(msg.noscriptBody)}</p>`,
@@ -147,6 +158,11 @@ function pageShell({ code, title, description, canonical, page, body }) {
     .banner { color: var(--muted); }
     code, .ltr { direction: ltr; unicode-bidi: isolate; }
   </style>
+  <script
+    defer
+    src="https://umami.smolkin.org/script.js"
+    data-website-id="0ee0e19b-b29b-4c98-b3f6-a92a43b4ba5a"
+  ></script>
 </head>
 <body>
   <main>

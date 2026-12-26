@@ -30,9 +30,14 @@ import {
   has,
   initials,
   isPageRange,
+  normalizeDoi,
   pageRangeEnDash,
+  quotedTitle,
+  sentenceCase,
   titleCase,
+  urlLooksLikeDoi,
 } from "./util";
+
 
 /** IEEE name: initials before surname, e.g. "F. M. Last" (with optional suffix). */
 function ieeeName(p: Person): string {
@@ -67,7 +72,8 @@ export function ieeeAuthors(s: Source): string {
 }
 
 function locationFor(s: Source): string {
-  if (has(s.doi)) return `doi: ${clean(s.doi)}`;
+  if (has(s.doi)) return `doi: ${normalizeDoi(s.doi)}`;
+  if (has(s.url) && urlLooksLikeDoi(s.url)) return `doi: ${normalizeDoi(s.url)}`;
   if (has(s.url)) return clean(s.url);
   return "";
 }
@@ -83,7 +89,9 @@ export function ieeeBody(s: Source): string {
   switch (s.type) {
     case "book": {
       // Title. Publisher, Year.
-      let body = `${lead}${titleCase(s.title)}.`;
+      const rawTitle = titleCase(s.title).replace(/\.$/, "");
+      const title = /[?!]$/.test(rawTitle) ? rawTitle : `${rawTitle}.`;
+      let body = `${lead}${title}`;
       const tail: string[] = [];
       if (has(s.publisher)) tail.push(clean(s.publisher));
       const y = effectiveYear(s);
@@ -93,7 +101,7 @@ export function ieeeBody(s: Source): string {
     }
     case "journal": {
       // "Title," Journal, vol. X, no. Y, pp. Z–Z, Mon. Year.
-      const segs: string[] = [`“${titleCase(s.title)},”`];
+      const segs: string[] = [quotedTitle(sentenceCase(s.title), "comma")];
       if (has(s.container)) segs.push(`${clean(s.container)},`);
       const meta: string[] = [];
       if (has(s.volume)) meta.push(`vol. ${clean(s.volume)}`);
@@ -115,12 +123,18 @@ export function ieeeBody(s: Source): string {
     }
     case "newspaper": {
       // "Title," Newspaper, Mon. Year, pp. Z. URL.
-      const segs: string[] = [`“${titleCase(s.title)},”`];
+      const segs: string[] = [quotedTitle(sentenceCase(s.title), "comma")];
       if (has(s.container)) segs.push(`${clean(s.container)},`);
       const meta: string[] = [];
       const date = formatDateIEEE(s.publishedDate) || effectiveYear(s) || "";
       if (has(date)) meta.push(date);
-      if (has(s.pages)) meta.push(`p. ${clean(s.pages)}`);
+      if (has(s.pages)) {
+        meta.push(
+          isPageRange(s.pages)
+            ? `pp. ${pageRangeEnDash(s.pages)}`
+            : `p. ${clean(s.pages)}`,
+        );
+      }
       const loc = locationFor(s);
       if (has(loc)) meta.push(loc);
       const tail = meta.join(", ");
@@ -129,15 +143,22 @@ export function ieeeBody(s: Source): string {
     }
     case "website": {
       // "Title," Site name. Accessed: Date. [Online]. Available: URL
-      const segs: string[] = [`“${titleCase(s.title)},”`];
-      if (has(s.container)) segs.push(`${clean(s.container)}.`);
+      const segs: string[] = [quotedTitle(sentenceCase(s.title), "comma")];
+      if (has(s.container)) segs.push(`${clean(s.container).replace(/\.$/, "")}.`);
       const meta: string[] = [];
       const date = formatDateIEEE(s.publishedDate) || effectiveYear(s) || "";
       if (has(date)) meta.push(date);
       const tail = meta.join(", ");
       let body = `${lead}${segs.join(" ")}${has(tail) ? ` ${tail}` : ""}`;
       body = ensurePeriod(body);
-      if (has(s.url)) body += ` [Online]. Available: ${clean(s.url)}`;
+      const acc = formatDateIEEE(s.accessed);
+      if (has(acc)) body += ` Accessed: ${acc}.`;
+      if (has(s.doi) || (has(s.url) && urlLooksLikeDoi(s.url))) {
+        const doi = has(s.doi) ? s.doi : s.url!;
+        body += ` doi: ${normalizeDoi(doi)}.`;
+      } else if (has(s.url)) {
+        body += ` [Online]. Available: ${clean(s.url)}`;
+      }
       return body;
     }
   }

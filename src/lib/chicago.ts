@@ -18,7 +18,12 @@ import {
   givenFull,
   has,
   joinParts,
+  normalizeDoi,
+  pageRangeEnDash,
+  quotedTitle,
+  singleCitedPage,
   titleCase,
+  urlLooksLikeDoi,
 } from "./util";
 
 /** Bibliography name (first author inverted): "Last, First." */
@@ -78,7 +83,8 @@ export function chicagoNoteAuthors(s: Source): string {
 }
 
 function locationFor(s: Source): string {
-  if (has(s.doi)) return `https://doi.org/${clean(s.doi)}`;
+  if (has(s.doi)) return `https://doi.org/${normalizeDoi(s.doi)}`;
+  if (has(s.url) && urlLooksLikeDoi(s.url)) return `https://doi.org/${normalizeDoi(s.url)}`;
   if (has(s.url)) return clean(s.url);
   return "";
 }
@@ -104,7 +110,7 @@ export function chicagoBibliography(s: Source): string {
       if (has(s.issue)) src += `, no. ${clean(s.issue)}`;
       const y = effectiveYear(s);
       if (has(y)) src += ` (${y})`;
-      if (has(s.pages)) src += `: ${clean(s.pages)}`;
+      if (has(s.pages)) src += `: ${pageRangeEnDash(s.pages)}`;
       if (has(src)) parts.push(ensurePeriod(src));
       const loc = locationFor(s);
       if (has(loc)) parts.push(ensurePeriod(loc));
@@ -138,7 +144,7 @@ export function chicagoBibliography(s: Source): string {
 
 /** A quoted, period-terminated title with the period inside the quote. */
 function quoted(title: string): string {
-  return `“${titleCase(title)}.”`;
+  return quotedTitle(titleCase(title));
 }
 
 /**
@@ -154,7 +160,8 @@ export function chicagoFootnote(s: Source, n = 1): string {
       const inner = joinParts([s.publisher, effectiveYear(s)], ", ");
       body = `${titleCase(s.title)}`;
       if (has(inner)) body += ` (${inner})`;
-      if (has(s.pages)) body += `, ${pageStart(s.pages)}`;
+      const cited = singleCitedPage(s.pages);
+      if (has(cited)) body += `, ${cited}`;
       break;
     }
     case "journal": {
@@ -163,15 +170,16 @@ export function chicagoFootnote(s: Source, n = 1): string {
       if (has(s.issue)) src += `, no. ${clean(s.issue)}`;
       const y = effectiveYear(s);
       if (has(y)) src += ` (${y})`;
-      if (has(s.pages)) src += `: ${pageStart(s.pages)}`;
-      body = `“${titleCase(s.title)},” ${src}`.trimEnd();
+      const cited = singleCitedPage(s.pages);
+      if (has(cited)) src += `: ${cited}`;
+      body = `${quotedTitle(titleCase(s.title), "comma")} ${src}`.trimEnd();
       break;
     }
     case "newspaper": {
       const date = formatDateChicago(s.publishedDate) || effectiveYear(s) || "";
       let src = has(s.container) ? titleCase(s.container) : "";
       if (has(date)) src += has(src) ? `, ${date}` : date;
-      body = `“${titleCase(s.title)},” ${src}`.trimEnd();
+      body = `${quotedTitle(titleCase(s.title), "comma")} ${src}`.trimEnd();
       break;
     }
     case "website": {
@@ -179,7 +187,7 @@ export function chicagoFootnote(s: Source, n = 1): string {
       let src = has(s.container) ? titleCase(s.container) : "";
       if (has(date)) src += has(src) ? `, ${date}` : date;
       const loc = locationFor(s);
-      body = `“${titleCase(s.title)},” ${src}`.trimEnd();
+      body = `${quotedTitle(titleCase(s.title), "comma")} ${src}`.trimEnd();
       if (has(loc)) body += `, ${loc}`;
       break;
     }
@@ -197,11 +205,6 @@ export function chicagoSignal(s: Source): string {
   if (people.length >= 3) return `${clean(people[0].family)} et al.`;
   if (has(s.organization)) return clean(s.organization);
   return titleCase(s.title);
-}
-
-function pageStart(pages: string): string {
-  const m = clean(pages).match(/[A-Za-z]?\d+[A-Za-z]?/);
-  return m ? m[0] : clean(pages);
 }
 
 export function formatChicago(s: Source): FormattedCitation {

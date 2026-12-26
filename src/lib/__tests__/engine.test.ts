@@ -66,6 +66,28 @@ describe("sortKey", () => {
   it("uses the organization when there are no people", () => {
     expect(sortKey(src({ organization: "World Bank", title: "x" }))).toBe("world bank");
   });
+  it("keeps non-Latin letters in the sort key", () => {
+    expect(sortKey(src({ authors: [{ family: "Толстой", given: "Л" }], title: "x" }))).toBe(
+      "толстои",
+    );
+    expect(sortKey(src({ authors: [{ family: "Łoś", given: "A" }], title: "x" }))).toBe("los");
+  });
+});
+
+describe("buildBibliography non-Latin order", () => {
+  it("sorts Cyrillic author names instead of leaving them in entry order", () => {
+    const sources = [
+      src({ authors: [{ family: "Толстой", given: "Л" }], title: "a", publisher: "P", year: "1" }),
+      src({ authors: [{ family: "Булгаков", given: "М" }], title: "b", publisher: "P", year: "1" }),
+      src({ authors: [{ family: "Достоевский", given: "Ф" }], title: "c", publisher: "P", year: "1" }),
+    ];
+    const bib = buildBibliography(sources, "mla");
+    expect(bib.map((e) => e.source.authors[0].family)).toEqual([
+      "Булгаков",
+      "Достоевский",
+      "Толстой",
+    ]);
+  });
 });
 
 describe("buildBibliography", () => {

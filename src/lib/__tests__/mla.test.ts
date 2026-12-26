@@ -64,6 +64,42 @@ describe("MLA bibliography", () => {
     expect(out).toBe("Gladwell, Malcolm. The Tipping Point. Little, Brown, 2000.");
   });
 
+  it("keeps Near East in a book title", () => {
+    const out = mlaBibliography(
+      src({
+        type: "book",
+        authors: [{ family: "Lewis", given: "Bernard" }],
+        title: "A History of the Ancient Near East",
+        publisher: "Press",
+        year: "2000",
+      }),
+    );
+    expect(out).toContain("A History of the Ancient Near East");
+  });
+
+  it("keeps a middle initial and a quoted title start", () => {
+    const heinlein = mlaBibliography(
+      src({
+        type: "book",
+        authors: [{ family: "Doe", given: "Jane" }],
+        title: "The Worlds of Robert A. Heinlein",
+        publisher: "Pub",
+        year: "2000",
+      }),
+    );
+    expect(heinlein).toContain("The Worlds of Robert A. Heinlein");
+    const wallpaper = mlaBibliography(
+      src({
+        type: "book",
+        authors: [{ family: "Doe", given: "Jane" }],
+        title: 'Another Look at "The Yellow Wallpaper"',
+        publisher: "Pub",
+        year: "2000",
+      }),
+    );
+    expect(wallpaper).toContain('Another Look at "The Yellow Wallpaper"');
+  });
+
   it("formats a journal article with volume/issue/pages and a DOI location", () => {
     const out = mlaBibliography(
       src({
@@ -79,7 +115,7 @@ describe("MLA bibliography", () => {
       }),
     );
     expect(out).toBe(
-      "Lee, Amy. “On Memory.” Journal of Cognition, vol. 12, no. 3, 2019, pp. 45-60. https://doi.org/10.1000/xyz.",
+      "Lee, Amy. “On Memory.” Journal of Cognition, vol. 12, no. 3, 2019, pp. 45-60, https://doi.org/10.1000/xyz.",
     );
   });
 
@@ -114,10 +150,10 @@ describe("MLA in-text", () => {
       mlaInText(src({ authors: [{ family: "Smith", given: "J" }], pages: "42" })),
     ).toBe("(Smith 42)");
   });
-  it("uses the first page of a range", () => {
+  it("does not invent a cited page from an article page range", () => {
     expect(
       mlaInText(src({ authors: [{ family: "Smith", given: "J" }], pages: "45-60" })),
-    ).toBe("(Smith 45)");
+    ).toBe("(Smith)");
   });
   it("two authors joined with 'and'", () => {
     expect(

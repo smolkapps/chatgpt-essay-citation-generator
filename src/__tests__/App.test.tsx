@@ -22,7 +22,7 @@ describe("App", () => {
   it("renders the heading and the honesty notice", () => {
     renderApp();
     expect(
-      screen.getByRole("heading", { name: /Citation & Bibliography Generator/i }),
+      screen.getByRole("heading", { name: /CiteRight/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent(/not an essay writer/i);
   });
@@ -151,5 +151,17 @@ describe("App", () => {
   it("has a share button", () => {
     renderApp();
     expect(screen.getByRole("button", { name: /Share this tool/i })).toBeInTheDocument();
+  });
+
+  it("links to how it works and privacy from the first screen", () => {
+    renderApp();
+    expect(screen.getByRole("link", { name: /How it works/i })).toHaveAttribute(
+      "href",
+      "/marketing/",
+    );
+    expect(screen.getByRole("link", { name: /^Privacy$/i })).toHaveAttribute(
+      "href",
+      "/privacy.html",
+    );
   });
 });

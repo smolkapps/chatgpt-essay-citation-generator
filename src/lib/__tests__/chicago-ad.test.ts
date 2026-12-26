@@ -44,7 +44,7 @@ describe("Chicago author-date reference list", () => {
       }),
     );
     expect(out).toBe(
-      "Lee, Amy. 2019. “On Memory.” Journal of Cognition 12 (3): 45-60. https://doi.org/10.1000/xyz.",
+      "Lee, Amy. 2019. “On Memory.” Journal of Cognition 12 (3): 45–60. https://doi.org/10.1000/xyz.",
     );
   });
 
@@ -85,7 +85,7 @@ describe("Chicago author-date in-text", () => {
       ),
     ).toBe("(Gladwell 2000)");
   });
-  it("(Author Year, page) uses the first page of a range", () => {
+  it("does not invent a cited page from an article page range", () => {
     expect(
       chicagoAdInText(
         src({
@@ -94,7 +94,7 @@ describe("Chicago author-date in-text", () => {
           pages: "45-60",
         }),
       ),
-    ).toBe("(Lee 2019, 45)");
+    ).toBe("(Lee 2019)");
   });
   it("narrative form: Author (Year)", () => {
     expect(

@@ -36,16 +36,22 @@ import {
   ensurePeriod,
   formatDateChicago,
   has,
+  normalizeDoi,
+  pageRangeEnDash,
+  quotedTitle,
+  singleCitedPage,
   titleCase,
+  urlLooksLikeDoi,
 } from "./util";
 
 /** A quoted, period-terminated title with the period inside the closing quote. */
 function quoted(title: string): string {
-  return `“${titleCase(title)}.”`;
+  return quotedTitle(titleCase(title));
 }
 
 function locationFor(s: Source): string {
-  if (has(s.doi)) return `https://doi.org/${clean(s.doi)}`;
+  if (has(s.doi)) return `https://doi.org/${normalizeDoi(s.doi)}`;
+  if (has(s.url) && urlLooksLikeDoi(s.url)) return `https://doi.org/${normalizeDoi(s.url)}`;
   if (has(s.url)) return clean(s.url);
   return "";
 }
@@ -64,23 +70,27 @@ function adDate(s: Source): string {
 export function chicagoAdReference(s: Source): string {
   const author = chicagoBibAuthors(s);
   const parts: string[] = [];
-  if (has(author)) parts.push(ensurePeriod(author));
-  parts.push(adDate(s));
+  if (has(author)) {
+    parts.push(ensurePeriod(author));
+    parts.push(adDate(s));
+  }
 
   switch (s.type) {
     case "book": {
-      // Year. Title. Publisher.
+      // Year. Title. Publisher. With no author, the title comes first.
       parts.push(ensurePeriod(titleCase(s.title)));
+      if (!has(author)) parts.push(adDate(s));
       if (has(s.publisher)) parts.push(ensurePeriod(clean(s.publisher)));
       break;
     }
     case "journal": {
       // Year. "Title." Journal Volume (Issue): pages. DOI/URL.
       parts.push(quoted(s.title));
+      if (!has(author)) parts.push(adDate(s));
       let src = has(s.container) ? titleCase(s.container) : "";
       if (has(s.volume)) src += ` ${clean(s.volume)}`;
       if (has(s.issue)) src += ` (${clean(s.issue)})`;
-      if (has(s.pages)) src += `: ${clean(s.pages)}`;
+      if (has(s.pages)) src += `: ${pageRangeEnDash(s.pages)}`;
       if (has(src)) parts.push(ensurePeriod(src));
       const loc = locationFor(s);
       if (has(loc)) parts.push(ensurePeriod(loc));
@@ -89,6 +99,7 @@ export function chicagoAdReference(s: Source): string {
     case "newspaper": {
       // Year. "Title." Newspaper, full date. URL.
       parts.push(quoted(s.title));
+      if (!has(author)) parts.push(adDate(s));
       let src = has(s.container) ? titleCase(s.container) : "";
       const date = formatDateChicago(s.publishedDate);
       if (has(date)) src += has(src) ? `, ${date}` : date;
@@ -100,6 +111,7 @@ export function chicagoAdReference(s: Source): string {
     case "website": {
       // Year. "Title." Site name. URL.
       parts.push(quoted(s.title));
+      if (!has(author)) parts.push(adDate(s));
       if (has(s.container)) parts.push(ensurePeriod(titleCase(s.container)));
       const acc = formatDateChicago(s.accessed);
       if (has(acc)) parts.push(ensurePeriod(`Accessed ${acc}`));
@@ -111,12 +123,6 @@ export function chicagoAdReference(s: Source): string {
   return parts.join(" ");
 }
 
-/** First page number for an in-text citation: "45-60" -> "45". */
-function pageStart(pages: string): string {
-  const m = clean(pages).match(/[A-Za-z]?\d+[A-Za-z]?/);
-  return m ? m[0] : clean(pages);
-}
-
 /**
  * Parenthetical in-text citation: (Author Year, page). No comma between the
  * author signal and the year (Chicago author-date style); a comma precedes the
@@ -125,8 +131,8 @@ function pageStart(pages: string): string {
 export function chicagoAdInText(s: Source): string {
   const sig = chicagoSignal(s);
   const y = effectiveYear(s) ?? "n.d.";
-  const page = has(s.pages) ? `, ${pageStart(s.pages)}` : "";
-  return `(${sig} ${y}${page})`;
+  const page = singleCitedPage(s.pages);
+  return page ? `(${sig} ${y}, ${page})` : `(${sig} ${y})`;
 }
 
 /** Narrative form where the author is named in the sentence: Author (Year). */

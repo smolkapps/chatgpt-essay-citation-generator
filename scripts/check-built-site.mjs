@@ -18,6 +18,8 @@ const required = [
   "og.png",
   "site.webmanifest",
   "apple-touch-icon.png",
+  "home-screen-192.png",
+  "home-screen-512.png",
   "404.html",
 ];
 
@@ -59,9 +61,16 @@ for (const code of locales.active) {
   if (!html.includes(catalog.metaTitle) && !html.includes(catalog.metaTitle.replaceAll("&", "&amp;"))) {
     errors.push(`${code} title not localized`);
   }
+  if (!html.includes("CiteRight")) errors.push(`${code} missing CiteRight`);
+  if (!html.includes("umami.smolkin.org/script.js")) errors.push(`${code} missing Umami`);
   if (!existsSync(join(dist, prefix, "privacy.html"))) errors.push(`missing ${prefix}privacy.html`);
+  else if (!readFileSync(join(dist, prefix, "privacy.html"), "utf8").includes("umami.smolkin.org/script.js")) {
+    errors.push(`${code} privacy missing Umami`);
+  }
   if (!existsSync(join(dist, prefix, "marketing", "index.html"))) {
     errors.push(`missing ${prefix}marketing/index.html`);
+  } else if (!readFileSync(join(dist, prefix, "marketing", "index.html"), "utf8").includes("umami.smolkin.org/script.js")) {
+    errors.push(`${code} marketing missing Umami`);
   }
 }
 

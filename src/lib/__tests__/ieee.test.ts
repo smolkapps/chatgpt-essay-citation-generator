@@ -78,7 +78,7 @@ describe("IEEE reference list entries", () => {
     );
     // page range uses an en-dash (U+2013), not a hyphen
     expect(out).toBe(
-      "[1] A. Lee, “On Memory,” Journal of Cognition, vol. 12, no. 3, pp. 45–60, 2019.",
+      "[1] A. Lee, “On memory,” Journal of Cognition, vol. 12, no. 3, pp. 45–60, 2019.",
     );
   });
 
@@ -97,11 +97,11 @@ describe("IEEE reference list entries", () => {
       1,
     );
     expect(out).toBe(
-      "[1] A. Lee, “On Memory,” Journal of Cognition, vol. 12, no. 3, p. B7, 2019.",
+      "[1] A. Lee, “On memory,” Journal of Cognition, vol. 12, no. 3, p. B7, 2019.",
     );
   });
 
-  it('article with a full date renders the abbreviated month: "Mar. 2021"', () => {
+  it('article with a full date keeps the day: "Mar. 5, 2021"', () => {
     const out = ieeeReference(
       src({
         type: "journal",
@@ -116,8 +116,95 @@ describe("IEEE reference list entries", () => {
       2,
     );
     expect(out).toBe(
-      "[2] A. Lee, “On Memory,” Journal of Cognition, vol. 12, no. 3, pp. 45–60, Mar. 2021.",
+      "[2] A. Lee, “On memory,” Journal of Cognition, vol. 12, no. 3, pp. 45–60, Mar. 5, 2021.",
     );
+  });
+
+  it("sentence-cases a headline article title that contains a lowercase preposition", () => {
+    const out = ieeeReference(
+      src({
+        type: "journal",
+        authors: [{ family: "Lee", given: "Amy" }],
+        title: "Learning Transferable Models without Supervision",
+        container: "Journal of Cognition",
+        year: "2019",
+      }),
+      1,
+    );
+    expect(out).toContain("Learning transferable models without supervision");
+  });
+
+  it("keeps a surname after initials in an article title", () => {
+    const out = ieeeReference(
+      src({
+        type: "journal",
+        authors: [{ family: "Lee", given: "Amy" }],
+        title: "The novels of V. S. Naipaul",
+        container: "Journal of Cognition",
+        year: "2019",
+      }),
+      1,
+    );
+    expect(out).toContain("V. S. Naipaul");
+  });
+
+  it("keeps a surname after unspaced initials in an article title", () => {
+    const out = ieeeReference(
+      src({
+        type: "journal",
+        authors: [{ family: "Lee", given: "Amy" }],
+        title: "The Novels of J.R.R. Tolkien",
+        container: "Journal of Cognition",
+        year: "2019",
+      }),
+      1,
+    );
+    expect(out).toContain("J.R.R. Tolkien");
+  });
+
+  it("keeps a name the user capitalized in a sentence-case article title", () => {
+    const out = ieeeReference(
+      src({
+        type: "journal",
+        authors: [{ family: "Lee", given: "Amy" }],
+        title: "Memory in Alzheimer's patients in Italy",
+        container: "Journal of Cognition",
+        year: "2019",
+      }),
+      1,
+    );
+    expect(out).toContain("Alzheimer's patients in Italy");
+  });
+
+  it("website with a doi.org URL and empty DOI field still prints the DOI", () => {
+    const out = ieeeReference(
+      src({
+        type: "website",
+        authors: [{ family: "Doe", given: "Jane" }],
+        title: "On memory",
+        container: "Site",
+        year: "2020",
+        url: "https://doi.org/10.1000/xyz",
+      }),
+      1,
+    );
+    expect(out).toContain("doi: 10.1000/xyz");
+    expect(out).not.toContain("Available:");
+  });
+
+  it("does not double a trailing period on a book title", () => {
+    const out = ieeeReference(
+      src({
+        type: "book",
+        authors: [{ family: "Lee", given: "Amy" }],
+        title: "On Memory.",
+        publisher: "Wiley",
+        year: "2020",
+      }),
+      1,
+    );
+    expect(out).toBe("[1] A. Lee, On Memory. Wiley, 2020.");
+    expect(out).not.toContain("Memory..");
   });
 
   it("the bracketed number reflects the position passed by the assembler", () => {

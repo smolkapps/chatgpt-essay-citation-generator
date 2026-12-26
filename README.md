@@ -1,15 +1,18 @@
-# Citation &amp; Bibliography Generator
+# CiteRight — Citation & Bibliography Generator
 
-A fast, **local-only** web app for formatting the sources you actually used into
+A fast web app for formatting the sources you actually used into
 correct citations — **MLA 9**, **APA 7**, **Chicago 17** (both notes–bibliography
 and author–date), and **IEEE** — with matching in-text citations and footnotes.
 You enter the bibliographic details of each source (author, title, publisher,
-year, URL, …); the app produces a sorted reference list and the in-text/footnote
-forms, and lets you copy, download, or print any of them.
+year, URL, …); the app produces a reference list and the in-text/footnote
+forms, and lets you copy, download, or print any of them. MLA, APA, and Chicago
+lists are sorted. IEEE numbers follow the order of the source list.
 
-Everything runs in the browser. Your source list is saved in `localStorage` and
-is **never uploaded anywhere**. There is no account, no server, and no network
-call.
+Citation formatting runs in the browser. Your source list is saved in
+`localStorage` and is **never uploaded anywhere**. There is no account and no
+server that receives your sources. The public site loads an Umami script that
+counts page visits and some button clicks, such as copy; that script does not
+receive the source list.
 
 ## A note on scope (why this isn't an essay writer)
 
@@ -44,8 +47,9 @@ you have read is a legitimate, boring, valuable chore. That's the whole app.
   - inverted vs. natural name order, initials, suffixes;
   - DOI preferred over URL; URL scheme dropped for MLA; access dates;
   - per-style date formatting (`5 Mar. 2021` / `2021, March 5` / `March 5, 2021`).
-- **Sorted bibliography** with a hanging indent, alphabetized by author/org/title
-  (leading "A/An/The" ignored, diacritics folded); IEEE renumbered after sorting.
+- **Reference list** with a hanging indent. MLA, APA, and Chicago are alphabetized
+  by author/org/title (leading "A/An/The" ignored, diacritics folded). IEEE keeps
+  the order of the source list and numbers entries to match.
 - **Copy, export, print:** copy a single entry, a single in-text citation, or the
   whole list; download the list as a `.txt` file; print styles that output just
   the reference list with its hanging indent.
@@ -53,12 +57,13 @@ you have read is a legitimate, boring, valuable chore. That's the whole app.
   typing anything.
 - **Validation hints** (missing title, no author, recommended fields per type).
 - **Dark mode** (follows the system preference) and a mobile-friendly layout.
-- **Installable:** ships a web app manifest and a full icon set, and works
-  offline once loaded — there are no network calls at all.
+- **Installable:** ships a web app manifest and a full icon set. After the page
+  and its assets have loaded, citation formatting does not need a network call.
 - **23 locales**, including Arabic and Hebrew (RTL), Taiwan Traditional Chinese,
   and Burmese. The interface chrome is translated; MLA / APA / Chicago / IEEE
-  citation output stays in the official style syntax, with DOI and URL strings
-  isolated left-to-right.
+  citation output uses each style’s punctuation and author-count rules, with DOI
+  and URL strings isolated left-to-right. Copied output is plain text, so titles
+  are not italicized.
 
 ## Caveat
 
@@ -104,7 +109,7 @@ npm run dev          # http://localhost:5173
 npm run build        # type-check, Vite build, 23-locale postbuild, site checks
 npm test             # run the vitest suite once
 npm run test:watch   # watch mode
-npm run translate    # refresh non-English catalogs (needs the local Nebius key file)
+npm run translate    # refresh non-English catalogs
 ```
 
 Live app: https://chatgpt-essay-citation-generator.apps.smolkin.org/

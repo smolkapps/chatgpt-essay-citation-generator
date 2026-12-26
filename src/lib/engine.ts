@@ -104,13 +104,21 @@ export function sortKey(s: Source): string {
   return foldForSort(base);
 }
 
-/** Lowercase + strip diacritics + drop leading non-alphanumerics for sorting. */
+/** Lowercase + strip diacritics + drop leading punctuation for sorting. */
 function foldForSort(s: string): string {
   return s
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "") // combining marks
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/^[^a-z0-9]+/, "")
+    .replace(/ł/g, "l")
+    .replace(/ø/g, "o")
+    .replace(/đ/g, "d")
+    .replace(/ð/g, "d")
+    .replace(/þ/g, "th")
+    .replace(/æ/g, "ae")
+    .replace(/œ/g, "oe")
+    .replace(/ß/g, "ss")
+    .replace(/^[^\p{L}\p{N}]+/u, "")
     .trim();
 }
 
@@ -135,13 +143,15 @@ export function buildBibliography(
     key: sortKey(source),
     text: formatOne(source, style).bibliography,
   }));
-  decorated.sort((a, b) => {
-    const c = a.key.localeCompare(b.key, "en", { sensitivity: "base" });
-    return c !== 0 ? c : a.index - b.index;
-  });
-  // IEEE numbers references by their position in the rendered list, so the
-  // bracketed label is assigned after sorting rather than by formatOne (which
-  // has no position and defaults to [1] for single-source previews).
+  // IEEE numbers references in the order they appear in the source list, which
+  // is the closest this form can get to citation order. MLA, APA, and Chicago
+  // sort alphabetically.
+  if (style !== "ieee") {
+    decorated.sort((a, b) => {
+      const c = a.key.localeCompare(b.key, "en", { sensitivity: "base" });
+      return c !== 0 ? c : a.index - b.index;
+    });
+  }
   return decorated.map(({ source, text }, i) => ({
     source,
     text: style === "ieee" ? ieeeReference(source, i + 1) : text,

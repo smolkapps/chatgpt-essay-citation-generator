@@ -83,7 +83,7 @@ describe("APA reference list entries", () => {
       }),
     );
     expect(out).toBe(
-      "Lee, A. (2019). On memory and forgetting. Journal of Cognition, 12(3), 45-60. https://doi.org/10.1000/xyz",
+      "Lee, A. (2019). On memory and forgetting. Journal of Cognition, 12(3), 45–60. https://doi.org/10.1000/xyz",
     );
   });
 
@@ -92,6 +92,89 @@ describe("APA reference list entries", () => {
       src({ type: "book", authors: [{ family: "X", given: "Y" }], title: "Untitled" }),
     );
     expect(out).toBe("X, Y. (n.d.). Untitled.");
+  });
+
+  it("sentence-cases a headline title that contains a lowercase preposition", () => {
+    const out = apaReference(
+      src({
+        type: "journal",
+        authors: [{ family: "Smith", given: "Ann" }],
+        title: "The Relationship between Stress and Memory",
+        container: "Journal of Memory",
+        volume: "1",
+        issue: "2",
+        pages: "e12-e15",
+        year: "2020",
+      }),
+    );
+    expect(out).toContain("The relationship between stress and memory");
+  });
+
+  it("keeps a surname after initials", () => {
+    const out = apaReference(
+      src({
+        type: "book",
+        authors: [{ family: "Said", given: "Edward" }],
+        title: "V. S. Naipaul: A Materialist Reading",
+        publisher: "Press",
+        year: "2001",
+      }),
+    );
+    expect(out).toContain("V. S. Naipaul: A materialist reading");
+  });
+
+  it("keeps a surname after unspaced initials", () => {
+    const out = apaReference(
+      src({
+        type: "book",
+        authors: [{ family: "Shippey", given: "Tom" }],
+        title: "The Novels of J.R.R. Tolkien",
+        publisher: "Press",
+        year: "2001",
+      }),
+    );
+    expect(out).toContain("The novels of J.R.R. Tolkien");
+  });
+
+  it("keeps a surname after initials that look like abbreviations", () => {
+    const out = apaReference(
+      src({
+        type: "book",
+        authors: [{ family: "Hodges", given: "Andrew" }],
+        title: "Collected Works of A.M. Turing",
+        publisher: "Press",
+        year: "2001",
+      }),
+    );
+    expect(out).toContain("Collected works of A.M. Turing");
+  });
+
+  it("keeps Near Eastern in a journal name", () => {
+    const out = apaReference(
+      src({
+        type: "journal",
+        authors: [{ family: "Smith", given: "Ann" }],
+        title: "Trade Routes",
+        container: "Journal of Near Eastern Studies",
+        volume: "1",
+        year: "2020",
+      }),
+    );
+    expect(out).toContain("Journal of Near Eastern Studies");
+  });
+
+  it("keeps a leading acronym in a website title", () => {
+    const out = apaReference(
+      src({
+        type: "website",
+        organization: "Purdue Online Writing Lab",
+        title: "MLA Citations: Overview",
+        container: "Purdue OWL",
+        url: "https://owl.purdue.edu/owl/research_and_citation/mla_style/mla_formatting_and_style_guide/mla_formatting_and_style_guide.html",
+      }),
+    );
+    expect(out).toContain("MLA citations: Overview");
+    expect(out).not.toContain("Mla formatting");
   });
 
   it("website uses the full publication date when present", () => {

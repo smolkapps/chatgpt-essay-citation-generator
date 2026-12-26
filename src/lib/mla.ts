@@ -12,8 +12,14 @@ import {
   formatDateMLA,
   givenFull,
   has,
+  isPageRange,
   joinParts,
+  mlaPageRange,
+  normalizeDoi,
+  quotedTitle,
+  singleCitedPage,
   titleCase,
+  urlLooksLikeDoi,
 } from "./util";
 
 /** "Last, First Middle" for the first author; "First Last" thereafter. */
@@ -51,10 +57,9 @@ export function mlaAuthors(s: Source): string {
   return `${nameFirst(people[0])}, et al.`;
 }
 
-/** Wrap a title in MLA quotation marks (curly), terminating with a period. */
-function quotedTitle(title: string): string {
-  // Period goes inside the closing quote in MLA.
-  return `“${titleCase(title)}.”`;
+/** Wrap a title in MLA quotation marks (curly), without doubling ? or !. */
+function mlaQuoted(title: string): string {
+  return quotedTitle(titleCase(title));
 }
 
 /** Italic titles are rendered as plain text here; the UI italicizes container. */
@@ -64,9 +69,15 @@ function italicTitle(title: string): string {
 
 function locationFor(s: Source): string {
   // Prefer DOI, then URL (MLA 9 drops the http:// for DOIs, keeps URL bare).
-  if (has(s.doi)) return `https://doi.org/${clean(s.doi)}`;
+  if (has(s.doi)) return `https://doi.org/${normalizeDoi(s.doi)}`;
+  if (has(s.url) && urlLooksLikeDoi(s.url)) return `https://doi.org/${normalizeDoi(s.url)}`;
   if (has(s.url)) return clean(s.url).replace(/^https?:\/\//, "");
   return "";
+}
+
+function mlaPages(pages: string): string {
+  const range = mlaPageRange(pages);
+  return isPageRange(pages) ? `pp. ${range}` : `p. ${range}`;
 }
 
 export function mlaBibliography(s: Source): string {
@@ -83,25 +94,25 @@ export function mlaBibliography(s: Source): string {
       break;
     }
     case "journal": {
-      parts.push(quotedTitle(s.title));
-      // Container, vol. X, no. Y, Year, pp. Z. Location.
+      parts.push(mlaQuoted(s.title));
+      // Container, vol. X, no. Y, Year, pp. Z, Location.
+      const loc = locationFor(s);
       const tail = joinParts(
         [
           has(s.container) ? italicTitle(s.container) : undefined,
           has(s.volume) ? `vol. ${clean(s.volume)}` : undefined,
           has(s.issue) ? `no. ${clean(s.issue)}` : undefined,
           s.year,
-          has(s.pages) ? `pp. ${clean(s.pages)}` : undefined,
+          has(s.pages) ? mlaPages(s.pages) : undefined,
+          loc || undefined,
         ],
         ", ",
       );
       if (has(tail)) parts.push(ensurePeriod(tail));
-      const loc = locationFor(s);
-      if (has(loc)) parts.push(ensurePeriod(loc));
       break;
     }
     case "newspaper": {
-      parts.push(quotedTitle(s.title));
+      parts.push(mlaQuoted(s.title));
       const date = formatDateMLA(s.publishedDate) || s.year || "";
       // In MLA 9 the location (URL/DOI) is the final element of the container
       // unit, joined with commas — not a separate period-terminated sentence.
@@ -109,7 +120,7 @@ export function mlaBibliography(s: Source): string {
         [
           has(s.container) ? italicTitle(s.container) : undefined,
           date,
-          has(s.pages) ? `p. ${clean(s.pages)}` : undefined,
+          has(s.pages) ? mlaPages(s.pages) : undefined,
           locationFor(s) || undefined,
         ],
         ", ",
@@ -118,7 +129,7 @@ export function mlaBibliography(s: Source): string {
       break;
     }
     case "website": {
-      parts.push(quotedTitle(s.title));
+      parts.push(mlaQuoted(s.title));
       const date = formatDateMLA(s.publishedDate) || s.year || "";
       const tail = joinParts(
         [
@@ -160,19 +171,13 @@ function shortTitle(s: Source): string {
 
 export function mlaInText(s: Source): string {
   const sig = mlaSignal(s);
-  const page = has(s.pages) ? ` ${pageStart(s.pages)}` : "";
-  return `(${sig}${page})`;
+  const page = singleCitedPage(s.pages);
+  return page ? `(${sig} ${page})` : `(${sig})`;
 }
 
 /** Narrative form: author named in sentence, page in parentheses. */
 export function mlaNarrative(s: Source): string {
   return mlaSignal(s);
-}
-
-/** First page number for an in-text citation: "12-34" -> "12". */
-function pageStart(pages: string): string {
-  const m = clean(pages).match(/[A-Za-z]?\d+[A-Za-z]?/);
-  return m ? m[0] : clean(pages);
 }
 
 export function formatMLA(s: Source): FormattedCitation {

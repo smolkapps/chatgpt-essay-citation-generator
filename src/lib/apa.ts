@@ -15,8 +15,12 @@ import {
   formatDateAPA,
   has,
   initials,
+  normalizeDoi,
+  pageRangeEnDash,
   sentenceCase,
+  singleCitedPage,
   titleCase,
+  urlLooksLikeDoi,
 } from "./util";
 
 /** "Family, I. I." with optional suffix: "King, M. L., Jr." */
@@ -62,42 +66,56 @@ function apaDate(s: Source): string {
 }
 
 function locationFor(s: Source): string {
-  if (has(s.doi)) return `https://doi.org/${clean(s.doi)}`;
+  if (has(s.doi)) return `https://doi.org/${normalizeDoi(s.doi)}`;
+  if (has(s.url) && urlLooksLikeDoi(s.url)) return `https://doi.org/${normalizeDoi(s.url)}`;
   if (has(s.url)) return clean(s.url);
   return "";
+}
+
+function sameName(a: string | undefined, b: string | undefined): boolean {
+  return has(a) && has(b) && clean(a).toLowerCase() === clean(b).toLowerCase();
 }
 
 export function apaReference(s: Source): string {
   const author = apaAuthors(s);
   const parts: string[] = [];
-  if (has(author)) parts.push(ensurePeriod(author));
-  parts.push(apaDate(s));
+  const title = ensurePeriod(sentenceCase(s.title));
+  if (has(author)) {
+    parts.push(ensurePeriod(author));
+    parts.push(apaDate(s));
+  } else {
+    // APA 7: when there is no author, the title comes first, then the date.
+    parts.push(title);
+    parts.push(apaDate(s));
+  }
 
   switch (s.type) {
     case "book": {
       // Title in sentence case, italic (book). Publisher.
-      parts.push(ensurePeriod(sentenceCase(s.title)));
-      if (has(s.publisher)) parts.push(ensurePeriod(clean(s.publisher)));
+      if (has(author)) parts.push(title);
+      if (has(s.publisher) && !sameName(s.publisher, author)) {
+        parts.push(ensurePeriod(clean(s.publisher)));
+      }
       break;
     }
     case "journal": {
-      parts.push(ensurePeriod(sentenceCase(s.title)));
+      if (has(author)) parts.push(title);
       // Journal, Volume(Issue), pages.
       let src = has(s.container) ? titleCase(s.container) : "";
       if (has(s.volume)) {
         src += `, ${clean(s.volume)}`;
         if (has(s.issue)) src += `(${clean(s.issue)})`;
       }
-      if (has(s.pages)) src += `, ${clean(s.pages)}`;
+      if (has(s.pages)) src += `, ${pageRangeEnDash(s.pages)}`;
       if (has(src)) parts.push(ensurePeriod(src));
       const loc = locationFor(s);
       if (has(loc)) parts.push(loc);
       break;
     }
     case "newspaper": {
-      parts.push(ensurePeriod(sentenceCase(s.title)));
+      if (has(author)) parts.push(title);
       let src = has(s.container) ? titleCase(s.container) : "";
-      if (has(s.pages)) src += has(src) ? `, ${clean(s.pages)}` : clean(s.pages);
+      if (has(s.pages)) src += has(src) ? `, ${pageRangeEnDash(s.pages)}` : pageRangeEnDash(s.pages);
       if (has(src)) parts.push(ensurePeriod(src));
       const loc = locationFor(s);
       if (has(loc)) parts.push(loc);
@@ -105,8 +123,10 @@ export function apaReference(s: Source): string {
     }
     case "website": {
       // Page title sentence case italic; Site name; URL.
-      parts.push(ensurePeriod(sentenceCase(s.title)));
-      if (has(s.container)) parts.push(ensurePeriod(titleCase(s.container)));
+      if (has(author)) parts.push(title);
+      if (has(s.container) && !sameName(s.container, author)) {
+        parts.push(ensurePeriod(titleCase(s.container)));
+      }
       const loc = locationFor(s);
       if (has(loc)) parts.push(loc);
       break;
@@ -147,19 +167,14 @@ function titleSignal(s: Source): string {
 export function apaInText(s: Source): string {
   const sig = apaSignal(s);
   const y = effectiveYear(s) ?? "n.d.";
-  const page = has(s.pages) ? `, p. ${pageStart(s.pages)}` : "";
-  return `(${sig}, ${y}${page})`;
+  const page = singleCitedPage(s.pages);
+  return page ? `(${sig}, ${y}, p. ${page})` : `(${sig}, ${y})`;
 }
 
 export function apaNarrative(s: Source): string {
   const sig = apaSignalNarrative(s);
   const y = effectiveYear(s) ?? "n.d.";
   return `${sig} (${y})`;
-}
-
-function pageStart(pages: string): string {
-  const m = clean(pages).match(/[A-Za-z]?\d+[A-Za-z]?/);
-  return m ? m[0] : clean(pages);
 }
 
 export function formatAPA(s: Source): FormattedCitation {

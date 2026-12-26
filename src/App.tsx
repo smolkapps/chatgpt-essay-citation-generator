@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { SourceEditor } from "./components/SourceEditor";
+import { localePath } from "./i18n/catalog";
 import { useI18n } from "./i18n/I18nContext";
 import {
   STYLES,
@@ -68,7 +69,7 @@ function listHeadingKey(style: CitationStyle) {
 }
 
 export default function App() {
-  const { t, messages } = useI18n();
+  const { t, messages, locale } = useI18n();
   const [sources, setSources] = useState<Source[]>(() => loadSources());
   const [style, setStyle] = useState<CitationStyle>(() => loadStyle());
   const [copied, setCopied] = useState<string | null>(null);
@@ -221,7 +222,12 @@ export default function App() {
           {sources.length === 0 && (
             <div className="empty-state">
               <p className="empty">{t("emptySources")}</p>
-              <button type="button" className="btn" onClick={loadExamples}>
+              <button
+                type="button"
+                className="btn"
+                onClick={loadExamples}
+                data-umami-event="try-examples"
+              >
                 {t("tryExamples")}
               </button>
             </div>
@@ -250,6 +256,7 @@ export default function App() {
                   type="button"
                   className="btn"
                   onClick={() => copy(fullList, "__all__")}
+                  data-umami-event="copy-all"
                 >
                   {copied === "__all__" ? t("copied") : t("copyAll")}
                 </button>
@@ -330,6 +337,11 @@ export default function App() {
 
       <footer className="app__footer">
         <p>{t("footer")}</p>
+        <p className="app__footer-links">
+          <a href={localePath(locale, "marketing")}>{t("footerHow")}</a>
+          {" · "}
+          <a href={localePath(locale, "privacy")}>{t("footerPrivacy")}</a>
+        </p>
       </footer>
     </div>
   );

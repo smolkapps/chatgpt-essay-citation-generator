@@ -65,11 +65,11 @@ function squareIconSVG(size, inset) {
 function ogHTML() {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     * { margin: 0; box-sizing: border-box; }
+    html, body { width: 1200px; height: 630px; }
     body {
-      width: 1200px; height: 630px; overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: linear-gradient(135deg, #0a3d91 0%, #1f6feb 60%, #3b8bff 100%);
-      color: #fff; padding: 64px 72px; display: flex; flex-direction: column;
+      color: #fff; padding: 56px 72px 48px; display: flex; flex-direction: column;
       justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 28px; }
@@ -97,16 +97,16 @@ function ogHTML() {
     <div class="brand">
       ${roundedIconSVG(110)}
       <div>
-        <h1>Citation &amp; Bibliography Generator</h1>
+        <h1>CiteRight</h1>
         <div class="styles">MLA 9 &nbsp;·&nbsp; APA 7 &nbsp;·&nbsp; Chicago 17 &nbsp;·&nbsp; IEEE</div>
       </div>
     </div>
     <div class="card">
       <span class="badge">MLA</span>
-      <div class="entry">Carson, Rachel. <em>Silent Spring</em>. Houghton Mifflin, 1962.</div>
+      <div class="entry">Carson, Rachel. Silent Spring. Houghton Mifflin, 1962.</div>
       <div class="intext">In-text: <code>(Carson)</code></div>
     </div>
-    <div class="foot">Free · No account · Everything stays in your browser</div>
+    <div class="foot">Free · No account · Source list stays in your browser</div>
   </body></html>`;
 }
 

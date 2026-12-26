@@ -40,9 +40,9 @@ const EXAMPLES: ReadonlyArray<Omit<Source, "id">> = [
     type: "website",
     authors: [],
     organization: "Purdue Online Writing Lab",
-    title: "MLA formatting and style guide",
+    title: "MLA Citations: Overview",
     container: "Purdue OWL",
-    url: "https://owl.purdue.edu/owl/research_and_citation/mla_style/mla_formatting_and_style_guide.html",
+    url: "https://owl.purdue.edu/owl/research_and_citation/mla_style/mla_formatting_and_style_guide/mla_formatting_and_style_guide.html",
   },
 ];
 

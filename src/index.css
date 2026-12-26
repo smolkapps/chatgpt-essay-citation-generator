@@ -465,6 +465,14 @@ code {
   max-width: 75ch;
 }
 
+.app__footer-links {
+  margin-top: 0.6rem;
+}
+
+.app__footer-links a {
+  color: var(--accent);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

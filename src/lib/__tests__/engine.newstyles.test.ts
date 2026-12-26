@@ -66,18 +66,16 @@ describe("formatOne / formatAll dispatch to the new styles", () => {
   });
 });
 
-describe("buildBibliography numbers IEEE by sorted position", () => {
-  it("assigns [1], [2], … in alphabetical (list) order", () => {
+describe("buildBibliography numbers IEEE by source-list order", () => {
+  it("assigns [1], [2], … in the order the sources were added", () => {
     const sources = [
       book({ authors: [{ family: "Young", given: "Ada" }], title: "the zebra papers" }),
       book({ authors: [{ family: "Adams", given: "Ben" }], title: "an aardvark study" }),
     ];
     const text = bibliographyToText(sources, "ieee");
     const lines = text.split("\n");
-    // Adams sorts first -> [1]; Young second -> [2]. The bracket number is the
-    // list position, assigned after the alphabetical sort.
-    expect(lines[0]).toBe("[1] B. Adams, An Aardvark Study. Little, Brown, 2000.");
-    expect(lines[1]).toBe("[2] A. Young, The Zebra Papers. Little, Brown, 2000.");
+    expect(lines[0]).toBe("[1] A. Young, The Zebra Papers. Little, Brown, 2000.");
+    expect(lines[1]).toBe("[2] B. Adams, An Aardvark Study. Little, Brown, 2000.");
   });
 
   it("chicago-ad flows through buildBibliography and sorts like the others", () => {
