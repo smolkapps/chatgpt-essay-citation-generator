@@ -153,6 +153,29 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: /Share this tool/i })).toBeInTheDocument();
   });
 
+  it("does not overwrite the clipboard when the native share sheet is dismissed", async () => {
+    const abortErr = Object.assign(new Error("Share canceled"), { name: "AbortError" });
+    const shareMock = vi.fn().mockRejectedValue(abortErr);
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    const origShare = navigator.share;
+    const origClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, "share", { value: shareMock, configurable: true });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: writeTextMock },
+      configurable: true,
+    });
+    try {
+      renderApp();
+      fireEvent.click(screen.getByRole("button", { name: /Share this tool/i }));
+      await vi.waitFor(() => expect(shareMock).toHaveBeenCalledTimes(1));
+      expect(writeTextMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole("button", { name: /Link copied/i })).not.toBeInTheDocument();
+    } finally {
+      Object.defineProperty(navigator, "share", { value: origShare, configurable: true });
+      Object.defineProperty(navigator, "clipboard", { value: origClipboard, configurable: true });
+    }
+  });
+
   it("links to how it works and privacy from the first screen", () => {
     renderApp();
     expect(screen.getByRole("link", { name: /How it works/i })).toHaveAttribute(

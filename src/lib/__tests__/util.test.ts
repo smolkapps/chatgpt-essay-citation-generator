@@ -1062,6 +1062,63 @@ describe("titleCase", () => {
     expect(sentenceCase("Commanders-in-Chief and Their Advisors")).toBe(
       "Commanders-in-chief and their advisors",
     );
+    // French-derived ordinary compounds at start, after colon, and mid-title (NFC & NFD)
+    expect(sentenceCase("Fin-de-Siècle Vienna: Politics and Culture")).toBe(
+      "Fin-de-siècle vienna: Politics and culture",
+    );
+    expect(sentenceCase("Fin-de-Sie\u0300cle Scotland")).toBe(
+      "Fin-de-sie\u0300cle scotland",
+    );
+    expect(sentenceCase("The Matter of Form: Fin-de-Siècle Illustrated Poetry")).toBe(
+      "The matter of form: Fin-de-siècle illustrated poetry",
+    );
+    expect(sentenceCase("Literature in Fin-de-Siècle Paris")).toBe(
+      "Literature in fin-de-siècle paris",
+    );
+    expect(sentenceCase("Mise-en-Scène and Meaning")).toBe(
+      "Mise-en-scène and meaning",
+    );
+    expect(sentenceCase("Film Style: Mise-en-Scène in Practice")).toBe(
+      "Film style: Mise-en-scène in practice",
+    );
+    expect(sentenceCase("Notes on Mise-en-Scène and Editing")).toBe(
+      "Notes on mise-en-scène and editing",
+    );
+    expect(sentenceCase("Cul-de-Sac Living")).toBe("Cul-de-sac living");
+    expect(sentenceCase("Urban Design: Cul-de-Sac Reconstruction")).toBe(
+      "Urban design: Cul-de-sac reconstruction",
+    );
+    expect(sentenceCase("Living on a Cul-de-Sac Street")).toBe(
+      "Living on a cul-de-sac street",
+    );
+    expect(sentenceCase("Tour-de-Force Performances")).toBe(
+      "Tour-de-force performances",
+    );
+    expect(sentenceCase("Carte-de-Visite Photography")).toBe(
+      "Carte-de-visite photography",
+    );
+    expect(sentenceCase("Pas-de-Deux Choreography")).toBe(
+      "Pas-de-deux choreography",
+    );
+    expect(sentenceCase("Fleur-de-Lis Motifs")).toBe("Fleur-de-lis motifs");
+    expect(sentenceCase("Cri-de-Coeur Letters")).toBe("Cri-de-coeur letters");
+    expect(sentenceCase("Sur-le-Champ Decisions")).toBe(
+      "Sur-le-champ decisions",
+    );
+    expect(sentenceCase("Avant-la-Lettre Modernism")).toBe(
+      "Avant-la-lettre modernism",
+    );
+    expect(sentenceCase("Pomme-de-Terre Farming")).toBe(
+      "Pomme-de-terre farming",
+    );
+    expect(sentenceCase("Deciding whether Children Should Vote")).toBe(
+      "Deciding whether children should vote",
+    );
+    expect(
+      sentenceCase(
+        "HIV Mathematical Model considering Antiretroviral Administration",
+      ),
+    ).toBe("HIV mathematical model considering antiretroviral administration");
     expect(sentenceCase("Slaughterhouse-Five")).toBe("Slaughterhouse-five");
     expect(sentenceCase("Same-Sex Unions in Premodern Europe")).toBe(
       "Same-sex unions in premodern europe",

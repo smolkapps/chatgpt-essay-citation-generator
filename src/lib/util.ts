@@ -204,7 +204,8 @@ const HEADLINE_SKIP = new Set([
   "alongside", "amidst", "should", "would", "could",
   "excluding", "pending", "barring", "unlike", "underneath", "whilst",
   "whereas", "whereby", "wherein", "whereof", "whereupon", "unto",
-  "circa", "thru", "lest",
+  "circa", "thru", "lest", "whether", "considering", "besides",
+  "depending", "opposite", "atop", "aboard", "whenever", "wherever",
 ]);
 
 /** Lowercase hyphen prefixes whose following capital is an ordinary compound. */
@@ -292,7 +293,7 @@ const COMMON_ENGLISH = new Set([
   "change", "debt", "violence", "policy", "manual", "quadrangle",
   "invasion", "conquest", "occupation", "letters", "learning", "timing",
   "function", "inference", "segregation", "county", "peak",
-  "read", "write", "living", "dementia", "whether", "others",
+  "read", "write", "living", "dementia", "others",
   "one", "two", "animal", "animals", "family", "notes", "practice",
   "translation", "modernity", "postmodernism",
 ]);
@@ -374,8 +375,33 @@ const ORDINARY_MULTI_PART = new Set([
   "out-of-pocket", "business-to-business", "layer-by-layer",
   "cell-by-cell", "close-to-practice", "end-of-life",
   "point-of-care", "coast-to-coast", "roll-to-roll", "proof-of-concept",
-  "man-of-war", "state-of-the-art", "hand-to-hand", "face-to-face",
+  "man-of-war", "state-of-the-art", "hand-to-hand",
   "twenty-first-century", "nineteenth-century",
+  "fin-de-siècle", "fin-de-siecle",
+  "mise-en-scène", "mise-en-scene", "mises-en-scène", "mises-en-scene",
+  "mise-en-abyme", "mise-en-place", "mise-en-page",
+  "cul-de-sac", "culs-de-sac",
+  "tour-de-force", "tours-de-force", "tour-de-table",
+  "carte-de-visite", "cartes-de-visite",
+  "pas-de-deux", "pas-de-trois",
+  "fleur-de-lis", "fleurs-de-lis", "fleur-de-lys", "fleurs-de-lys",
+  "cri-de-coeur", "cri-de-cœur", "cris-de-coeur", "cris-de-cœur",
+  "sur-le-champ", "avant-la-lettre",
+  "pomme-de-terre", "pommes-de-terre",
+  "aide-de-camp", "aides-de-camp",
+  "nom-de-plume", "noms-de-plume", "nom-de-guerre", "noms-de-guerre",
+  "eau-de-cologne", "eau-de-vie",
+  "joie-de-vivre", "esprit-de-corps",
+  "coup-de-grâce", "coup-de-grace", "coups-de-grâce", "coups-de-grace",
+  "coup-de-main", "coup-de-théâtre", "coup-de-theatre",
+  "pièce-de-résistance", "piece-de-resistance",
+  "crème-de-la-crème", "creme-de-la-creme",
+  "hors-de-combat", "corps-de-ballet", "port-de-bras",
+  "droit-de-seigneur", "garde-du-corps", "point-de-vue",
+  "tête-à-tête", "tete-a-tete", "vis-à-vis", "vis-a-vis",
+  "pied-à-terre", "pied-a-terre",
+  "à-la-carte", "a-la-carte", "à-la-mode", "a-la-mode",
+  "ex-post-facto",
 ]);
 
 const ENGLISH_HINTS = new Set([
@@ -465,6 +491,7 @@ function looksEnglish(words: string[]): boolean {
 
 function compoundKey(word: string): string {
   return word
+    .normalize("NFC")
     .split(HYPHEN_CHAR)
     .map((part) => wordCore(part).toLowerCase())
     .join("-");
