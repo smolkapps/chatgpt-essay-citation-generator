@@ -1,9 +1,9 @@
 {
   "id": "smolkin-app-citations",
-  "name": "Citation & Bibliography Generator",
+  "name": "CiteRight",
   "url": "https://smolkin.org/apps/citations/",
   "hook": "Turn source details into a citation",
-  "notes": "No model or server is involved: the page formats citations in the browser. The live page calls itself Citation & Bibliography Generator; the portfolio name is CiteRight. The site doesn't put book titles in italics, so no caption calls the result correct. The short address redirects to the canonical chatgpt-essay-citation-generator.apps.smolkin.org.",
+  "notes": "Citation formatting runs in the browser; the source list is saved in localStorage and never uploaded. The live page is titled CiteRight. Copied output is plain text, so book titles are not italicized. The short address redirects to the canonical chatgpt-essay-citation-generator.apps.smolkin.org.",
   "theme": { "background": "#173a78", "text": "#ffffff", "pulse": "#f5a623" },
   "viewport_width": { "16x9": 1200 },
   "poster_at": 11,

@@ -1022,23 +1022,45 @@ describe("titleCase", () => {
     expect(sentenceCase("Mothers-in-Law and Daughters-in-Law")).toBe(
       "Mothers-in-law and daughters-in-law",
     );
+    expect(sentenceCase("Pay-As-You-Go Billing")).toBe("Pay-as-you-go billing");
+    expect(sentenceCase("Hit-or-Miss Outcomes")).toBe("Hit-or-miss outcomes");
+    expect(sentenceCase("Non-Zero-Sum Games")).toBe("Non-zero-sum games");
+    expect(sentenceCase("Single-Cell-RNA Sequencing")).toBe(
+      "Single-cell-RNA sequencing",
+    );
+    expect(sentenceCase("COVID-19-Related Hospitalizations")).toBe(
+      "COVID-19-related hospitalizations",
+    );
     expect(sentenceCase("Port-of-Spain and the Harbour")).toBe(
       "Port-of-Spain and the harbour",
     );
     expect(sentenceCase("Aix-en-Provence and the Region")).toBe(
       "Aix-en-Provence and the region",
     );
+    expect(sentenceCase("Stratford-upon-Avon: A Short History")).toBe(
+      "Stratford-upon-Avon: A short history",
+    );
     expect(sentenceCase("Roses. The Time-Life Encyclopedia of Gardening")).toBe(
       "Roses. The Time-Life encyclopedia of gardening",
     );
+    expect(sentenceCase("Voluntary Hospitals of Southend-On-sea 1887-1948")).toBe(
+      "Voluntary hospitals of Southend-On-sea 1887-1948",
+    );
     expect(sentenceCase("Arbitration Agreement according to Indonesian Law")).toBe(
-      "Arbitration agreement according to Indonesian law",
+      "Arbitration agreement according to indonesian law",
     );
     expect(sentenceCase("Law and Ethics according to Nature")).toBe(
       "Law and ethics according to nature",
     );
     expect(sentenceCase("Rule 50(b): Judgment notwithstanding the Verdict")).toBe(
       "Rule 50(b): Judgment notwithstanding the verdict",
+    );
+    expect(sentenceCase("Is this France?")).toBe("Is this France?");
+    expect(sentenceCase("Who sees Rome?")).toBe("Who sees Rome?");
+    expect(sentenceCase("It cannot be France")).toBe("It cannot be France");
+    expect(sentenceCase("Gifts given to Rome")).toBe("Gifts given to Rome");
+    expect(sentenceCase("Commanders-in-Chief and Their Advisors")).toBe(
+      "Commanders-in-chief and their advisors",
     );
     expect(sentenceCase("Slaughterhouse-Five")).toBe("Slaughterhouse-five");
     expect(sentenceCase("Same-Sex Unions in Premodern Europe")).toBe(

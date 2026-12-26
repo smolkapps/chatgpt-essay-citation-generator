@@ -130,8 +130,9 @@ export default function App() {
           url,
         });
         return;
-      } catch {
-        // user dismissed the share sheet, or sharing failed — fall back
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        // sharing failed or is unavailable — fall back to copying the link
       }
     }
     await copy(url, "__share__");

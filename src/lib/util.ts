@@ -202,6 +202,9 @@ const HEADLINE_SKIP = new Set([
   "according", "notwithstanding", "respecting", "touching", "because",
   "although", "though", "unless", "whose", "these", "those",
   "alongside", "amidst", "should", "would", "could",
+  "excluding", "pending", "barring", "unlike", "underneath", "whilst",
+  "whereas", "whereby", "wherein", "whereof", "whereupon", "unto",
+  "circa", "thru", "lest",
 ]);
 
 /** Lowercase hyphen prefixes whose following capital is an ordinary compound. */
@@ -336,6 +339,22 @@ const KNOWN_PROPER_COMPOUNDS = new Set([
   "barrow-in-furness", "henley-in-arden", "bourton-on-the-water",
   "paris-to-dakar", "joan-of-arc", "isle-of-wight", "king-of-prussia",
   "church-in-wales", "cape-to-cairo",
+  "henley-on-thames", "walton-on-thames", "kingston-on-thames",
+  "kingston-upon-thames", "kingston-upon-hull", "burton-on-trent",
+  "stockton-on-tees", "ashton-under-lyne", "wells-next-the-sea",
+  "bury-st-edmunds", "sault-ste-marie", "stratford-upon-avon",
+  "newcastle-upon-tyne", "weston-super-mare", "boulogne-sur-mer",
+  "neuilly-sur-seine", "port-au-prince", "aix-en-provence",
+  "saint-germain-des-prés", "rio-de-janeiro", "merleau-ponty", "coca-cola",
+  "asian-american", "native-american", "latin-american", "japanese-american",
+  "chinese-american", "italian-american", "irish-american", "german-american",
+  "polish-american", "jewish-american", "korean-american", "indian-american",
+  "anglo-american", "anglo-indian", "anglo-irish", "anglo-norman",
+  "indo-aryan", "indo-iranian", "indo-pacific", "judeo-christian",
+  "sino-japanese", "sino-american", "sino-tibetan", "russo-japanese",
+  "austro-hungarian", "franco-american", "franco-british", "afro-american",
+  "afro-caribbean", "euro-american", "pan-african", "pan-american",
+  "pan-asian", "pan-european", "pan-slavic",
 ]);
 
 /** Letter-hyphen names that keep a typed second capital. */
@@ -446,7 +465,7 @@ function looksEnglish(words: string[]): boolean {
 
 function compoundKey(word: string): string {
   return word
-    .split("-")
+    .split(HYPHEN_CHAR)
     .map((part) => wordCore(part).toLowerCase())
     .join("-");
 }
@@ -694,12 +713,14 @@ function isSoftwareName(words: string[], word: string): boolean {
   return prev === "to" && at === words.length - 1 && core.length <= 8;
 }
 
+const KNOWN_SHORT_SCIENTIFIC = new Set([
+  "lac", "trp", "ara", "gal", "rec", "cis", "var", "subsp", "sp", "spp",
+  "et", "al", "mol", "nm",
+]);
+
 function isShortScientificToken(words: string[], word: string): boolean {
   const core = wordCore(word).toLowerCase();
-  if (core.length < 2 || core.length > 4) return false;
-  if (looksEnglishWord(word) || TITLE_SMALL.has(core)) {
-    return false;
-  }
+  if (!KNOWN_SHORT_SCIENTIFIC.has(core)) return false;
   const at = wordIndex(words, word);
   return at >= 0 && wordStartsCapital(words[at + 1] ?? "");
 }
@@ -786,6 +807,9 @@ function isOrdinaryMultiPartCompound(word: string): boolean {
   const lastCore = wordCore(last).toLowerCase();
   if (firstCore && firstCore === lastCore) return true;
   if (lastCore === "century") return true;
+  if (heads.length === 3 && middles[0] === "in" && (lastCore === "law" || lastCore === "laws" || lastCore === "chief" || lastCore === "chiefs")) {
+    return true;
+  }
   return isListedOrdinaryHyphenPart(first) && isListedOrdinaryHyphenPart(last);
 }
 
@@ -793,22 +817,15 @@ function hasNameHyphenConnective(heads: string[]): boolean {
   return hyphenMiddleCores(heads).some((core) => NAME_HYPHEN_CONNECTIVES.has(core));
 }
 
-const ENGLISH_TITLE_JOINERS = new Set([
-  "of", "to", "in", "on", "for", "at", "and", "a", "the", "by",
-]);
-
 const PLACE_NAME_JOINERS = new Set([
   "upon", "sur", "au", "aux", "en", "super", "des", "de", "du",
+  "les", "la", "le", "del", "di", "da", "am", "der", "den",
 ]);
 
-function isTitleStartOrdinaryJoinedCompound(word: string): boolean {
-  if (isKnownProperCompound(word)) return false;
+function hasPlaceNameJoiner(word: string): boolean {
   const heads = splitHyphenParts(word);
   if (heads.length < 3) return false;
-  const middles = hyphenMiddleCores(heads);
-  if (middles.length === 0) return false;
-  if (middles.some((core) => PLACE_NAME_JOINERS.has(core))) return false;
-  return middles.every((core) => ENGLISH_TITLE_JOINERS.has(core));
+  return hyphenMiddleCores(heads).some((core) => PLACE_NAME_JOINERS.has(core));
 }
 
 function isMultiPartHyphenName(word: string): boolean {
@@ -1030,11 +1047,9 @@ export function sentenceCase(input: string): string {
       } else if (
         hasHyphen(word) &&
         headline &&
-        forceCap &&
-        isTitleStartOrdinaryJoinedCompound(word)
+        isMultiPartHyphenName(word) &&
+        (!forceCap || hasPlaceNameJoiner(word))
       ) {
-        out = formatOrdinaryMultiPart(word, true);
-      } else if (hasHyphen(word) && headline && isMultiPartHyphenName(word)) {
         out = forceCap ? capFirst(word) : word;
       } else if (hasHyphen(word) && headline && hyphenNameWithOrdinaryTail(word)) {
         out = formatHyphenNameWithOrdinaryTail(word, forceCap);
