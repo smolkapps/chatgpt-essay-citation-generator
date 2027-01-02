@@ -187,4 +187,21 @@ describe("App", () => {
       "/privacy.html",
     );
   });
+
+  it("matches the container input accessible label to the selected source type", () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: /Add source/i }));
+    const editor = screen.getByTestId("source-editor");
+    const typeSelect = within(editor).getByLabelText("Source type");
+
+    fireEvent.change(typeSelect, { target: { value: "journal" } });
+    expect(within(editor).getByLabelText("Journal name")).toBeInTheDocument();
+    expect(within(editor).queryByLabelText("Container")).not.toBeInTheDocument();
+
+    fireEvent.change(typeSelect, { target: { value: "newspaper" } });
+    expect(within(editor).getByLabelText("Newspaper name")).toBeInTheDocument();
+
+    fireEvent.change(typeSelect, { target: { value: "website" } });
+    expect(within(editor).getByLabelText("Website / publisher name")).toBeInTheDocument();
+  });
 });

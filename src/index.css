@@ -74,19 +74,21 @@ html[lang="vi"] body {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   inset-inline-start: 0.75rem;
-  top: -3rem;
+  inset-block-start: 0.75rem;
+  transform: translateY(calc(-100% - 2rem));
   background: var(--panel);
   color: var(--ink);
   padding: 0.4rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  z-index: 2;
+  z-index: 10;
 }
 
-.skip-link:focus {
-  top: 0.75rem;
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 .app__header-actions {
@@ -189,8 +191,16 @@ html[lang="vi"] body {
 
 .segmented__btn small {
   font-weight: 400;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
   opacity: 0.85;
+}
+
+html[lang="my"] .segmented__btn small,
+html[lang="th"] .segmented__btn small,
+html[lang="hi"] .segmented__btn small,
+html[lang="vi"] .segmented__btn small {
+  line-height: 1.55;
 }
 
 .segmented__btn.is-active {
@@ -338,9 +348,17 @@ select:focus {
 
 .author-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 80px auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(6.5rem, 0.65fr) auto;
   gap: 0.4rem;
   margin-bottom: 0.4rem;
+}
+
+.author-row input {
+  padding-inline: 0.5rem;
+}
+
+:lang(my) .author-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(9.75rem, 1.15fr) auto;
 }
 
 .input--suffix {
@@ -450,6 +468,7 @@ code {
   padding: 0.05rem 0.35rem;
   border-radius: 4px;
   overflow-wrap: anywhere;
+  unicode-bidi: isolate;
 }
 
 .bib-item__actions {
@@ -499,8 +518,14 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .author-row {
-    grid-template-columns: 1fr 1fr;
+  .author-row,
+  :lang(my) .author-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .author-row input:not(.input--suffix),
+  .author-row .input--suffix:last-child {
+    grid-column: 1 / -1;
   }
 
   .author-row .input--suffix {

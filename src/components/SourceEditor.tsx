@@ -56,6 +56,13 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
     return issue ? t(issueMessageKey(issue)) : undefined;
   };
 
+  const containerLabel =
+    source.type === "journal"
+      ? t("journalName")
+      : source.type === "newspaper"
+        ? t("newspaperName")
+        : t("websiteName");
+
   return (
     <fieldset className="source-editor" data-testid="source-editor">
       <div className="source-editor__head">
@@ -157,15 +164,9 @@ export function SourceEditor({ source, issues, onChange, onRemove }: Props) {
 
       {show.has("container") && (
         <label className="field">
-          <span>
-            {source.type === "journal"
-              ? t("journalName")
-              : source.type === "newspaper"
-                ? t("newspaperName")
-                : t("websiteName")}
-          </span>
+          <span>{containerLabel}</span>
           <input
-            aria-label={t("containerAria")}
+            aria-label={containerLabel}
             value={source.container ?? ""}
             onChange={(e) => set("container", e.target.value)}
           />

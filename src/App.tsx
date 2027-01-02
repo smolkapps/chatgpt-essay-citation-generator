@@ -288,14 +288,18 @@ export default function App() {
                       <span className="bib-item__intext-label">
                         {usesFootnotes ? t("footnote") : t("inText")}
                       </span>
-                      <code dir="ltr">{formatted.inText}</code>
+                      <code dir="ltr">
+                        <bdi dir="ltr">{formatted.inText}</bdi>
+                      </code>
                       {formatted.inTextNarrative && (
                         <>
                           <span className="bib-item__intext-label">{t("narrative")}</span>
                           <code dir="ltr">
-                            {style === "apa"
-                              ? formatted.inTextNarrative
-                              : `${formatted.inTextNarrative} (…)`}
+                            <bdi dir="ltr">
+                              {style === "apa"
+                                ? formatted.inTextNarrative
+                                : `${formatted.inTextNarrative} (…)`}
+                            </bdi>
                           </code>
                         </>
                       )}

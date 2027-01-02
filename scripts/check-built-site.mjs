@@ -43,6 +43,7 @@ const sitemap = existsSync(join(dist, "sitemap.xml"))
   ? readFileSync(join(dist, "sitemap.xml"), "utf8")
   : "";
 if (!sitemap.includes('hreflang="x-default"')) errors.push("sitemap missing x-default");
+if (sitemap.includes("/404.html")) errors.push("sitemap must not include 404.html");
 
 for (const code of locales.active) {
   const prefix = code === locales.default ? "" : `${code}/`;
@@ -63,14 +64,69 @@ for (const code of locales.active) {
   }
   if (!html.includes("CiteRight")) errors.push(`${code} missing CiteRight`);
   if (!html.includes("umami.smolkin.org/script.js")) errors.push(`${code} missing Umami`);
-  if (!existsSync(join(dist, prefix, "privacy.html"))) errors.push(`missing ${prefix}privacy.html`);
-  else if (!readFileSync(join(dist, prefix, "privacy.html"), "utf8").includes("umami.smolkin.org/script.js")) {
-    errors.push(`${code} privacy missing Umami`);
+  if (!html.includes('type="application/ld+json"') || !html.includes(`"inLanguage":"${loc.htmlLang}"`)) {
+    errors.push(`${code} missing localized WebApplication JSON-LD`);
   }
-  if (!existsSync(join(dist, prefix, "marketing", "index.html"))) {
+  if (loc.dir === "rtl" && !html.includes('<h1><bdi dir="ltr">CiteRight</bdi></h1>')) {
+    errors.push(`${code} RTL index missing <bdi dir="ltr"> in noscript heading`);
+  }
+
+  const privacyPath = join(dist, prefix, "privacy.html");
+  if (!existsSync(privacyPath)) {
+    errors.push(`missing ${prefix}privacy.html`);
+  } else {
+    const priv = readFileSync(privacyPath, "utf8");
+    if (!priv.includes("umami.smolkin.org/script.js")) errors.push(`${code} privacy missing Umami`);
+    if (!priv.includes('property="og:site_name"') || !priv.includes('name="twitter:card"')) {
+      errors.push(`${code} privacy missing OG/Twitter metadata`);
+    }
+    if (!priv.includes('rel="sitemap"')) errors.push(`${code} privacy missing sitemap link`);
+    if (code !== locales.default) {
+      if (!priv.includes("In the event of any discrepancy") || !priv.includes('href="/privacy.html"')) {
+        errors.push(`${code} privacy missing Two-Tier Governing-Law English notice`);
+      }
+      if (loc.dir === "rtl" && !priv.includes('<bdi dir="ltr">')) {
+        errors.push(`${code} RTL privacy missing <bdi dir="ltr"> isolation`);
+      }
+    }
+  }
+
+  const marketingPath = join(dist, prefix, "marketing", "index.html");
+  if (!existsSync(marketingPath)) {
     errors.push(`missing ${prefix}marketing/index.html`);
-  } else if (!readFileSync(join(dist, prefix, "marketing", "index.html"), "utf8").includes("umami.smolkin.org/script.js")) {
-    errors.push(`${code} marketing missing Umami`);
+  } else {
+    const mkt = readFileSync(marketingPath, "utf8");
+    if (!mkt.includes("umami.smolkin.org/script.js")) errors.push(`${code} marketing missing Umami`);
+    if (!mkt.includes('property="og:site_name"') || !mkt.includes('name="twitter:card"')) {
+      errors.push(`${code} marketing missing OG/Twitter metadata`);
+    }
+    if (!mkt.includes('rel="sitemap"')) errors.push(`${code} marketing missing sitemap link`);
+    if (loc.dir === "rtl" && !mkt.includes('<bdi dir="ltr">')) {
+      errors.push(`${code} RTL marketing missing <bdi dir="ltr"> isolation`);
+    }
+  }
+
+  const nfPath = join(dist, prefix, "404.html");
+  if (!existsSync(nfPath)) {
+    errors.push(`missing ${prefix}404.html`);
+  } else {
+    const nf = readFileSync(nfPath, "utf8");
+    if (!nf.includes(`lang="${loc.htmlLang}"`) || !nf.includes(`dir="${loc.dir}"`)) {
+      errors.push(`${code} 404.html missing lang/dir`);
+    }
+    if (!nf.includes('name="robots" content="noindex"')) {
+      errors.push(`${code} 404.html missing noindex`);
+    }
+    if (nf.includes("umami.smolkin.org") || nf.includes("data-website-id")) {
+      errors.push(`${code} 404.html must not load analytics`);
+    }
+    const expectedHome = code === locales.default ? 'href="/"' : `href="/${code}/"`;
+    if (!nf.includes(expectedHome)) {
+      errors.push(`${code} 404.html missing localized home link ${expectedHome}`);
+    }
+    if (loc.dir === "rtl" && !nf.includes("\u2066CiteRight\u2069</title>")) {
+      errors.push(`${code} RTL 404.html title missing bidi isolate around CiteRight`);
+    }
   }
 }
 

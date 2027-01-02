@@ -1,5 +1,19 @@
 # Worklog
 
+## 2027-01-02 — 23-locale native localization review, hardening, and release
+
+Goal: reconcile all 22 non-English catalogs against the latest `en.json` updates (`fe66d1a`), run native-speaker Pass-2 localization reviews across all 22 locales plus independent adversarial canary audits across 9 diverse locales (`ar`, `my`, `de`, `he`, `ja`, `zh-Hant`, `hi`, `ru`, `es-MX`), harden accessibility/RTL/SEO/404 behavior without touching `src/lib/` citation engines, verify across all 23 locales in Headless Chrome, and deploy live.
+
+Actions and fixes:
+- Reconciled all 22 non-English catalogs (`src/i18n/messages/*.json`) with updated English facts (plain-text export, IEEE list ordering, omitted Chicago/IEEE book publication places, APA/IEEE capitalization guidance, and Umami analytics disclosure) and applied native-speaker editorial passes across every locale.
+- Eliminated RTL bidi bleed in Arabic and Hebrew (`\u2066...\u2069` around Latin tokens in text/titles and `<bdi dir="ltr">` on static pages, `<noscript>` headings, and inline citation `<code>` snippets), removed Hebrew gender slashes, removed Burmese Zawgyi/guillemets/Myanmar-digit regressions, kept Taiwan academic terminology in `zh-Hant`, distinguished `es` vs `es-MX`, and localized Ukrainian/Polish bibliography list headings.
+- Hardened static post-build output (`scripts/postbuild-i18n.mjs` and `scripts/check-built-site.mjs`): added localized `WebApplication` JSON-LD, complete OG/Twitter/sitemap metadata across all static pages, a Two-Tier Governing-Law English notice on all 22 non-English `privacy.html` pages, and localized `noindex` zero-analytics `404.html` pages for all 23 locales (plus progressive locale localization on root `404.html`, excluded from `sitemap.xml`).
+- Fixed UI accessibility and narrow/non-Latin layout defects: fixed `.skip-link` off-screen positioning, matched `SourceEditor` container input `aria-label` to its dynamic visible label, adjusted tall-script line heights, and widened/stacked `.author-row` inputs (`src/index.css`) so all 23 locales render without placeholder clipping on desktop (`1440×900`) and mobile (`390×844`).
+- Added regression tests in `src/i18n/__tests__/i18n.test.ts` and `src/__tests__/App.test.tsx`. Left `src/lib/` citation engines untouched.
+
+Checks: `npm run typecheck`, `npm test` (11 files, 204/204 passed), `npm run build` (`check-built-site.mjs` passed for 23 locales), and Headless Chrome verification across all 23 locales (desktop light + mobile dark, interactive 5-style citation generation, privacy, marketing, static/dynamic 404: 0 issues).
+Next: commit, fast-forward push to `origin/main`, back up live site, deploy built `dist/`, and verify public HTTPS endpoints.
+
 ## 2026-12-26 — Release CiteRight
 
 Goal: make the live citation tool usable, findable, and honest about price. Stay free. Accuracy before promotion.

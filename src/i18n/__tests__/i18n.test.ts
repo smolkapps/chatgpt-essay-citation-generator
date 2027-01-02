@@ -59,7 +59,55 @@ describe("catalog parity", () => {
     const catalog = load("zh-Hant");
     const blob = Object.values(catalog).join("\n");
     expect(blob).toMatch(/引文|參考文獻|學術論文/);
-    expect(blob).not.toMatch(/软件|数据|视频|设置|参考文献/);
+    expect(blob).not.toMatch(/软件|軟件|数据|數據|视频|視頻|设置|設置|标签页|扩展程序|重定向|默认|默認|参考文献|后缀|後綴/);
+  });
+
+  it("isolates Latin tokens inside RTL strings and avoids stray isolates in LTR locales", () => {
+    for (const code of ["ar", "he"]) {
+      const catalog = load(code);
+      for (const [key, value] of Object.entries(catalog)) {
+        const lri = (value.match(/\u2066/g) ?? []).length;
+        const pdi = (value.match(/\u2069/g) ?? []).length;
+        expect(lri, `${code}.${key} balanced isolates`).toBe(pdi);
+        const withoutPlaceholders = value.replace(PLACEHOLDER_RE, "");
+        if (!/[\u0590-\u06FF]/.test(withoutPlaceholders)) continue;
+        const outsideIsolates = withoutPlaceholders.replace(/\u2066[^\u2069]*\u2069/g, "");
+        expect(outsideIsolates, `${code}.${key} un-isolated Latin`).not.toMatch(/[A-Za-z]{2,}/);
+      }
+    }
+    for (const code of locales.active) {
+      if (code === "ar" || code === "he") continue;
+      const blob = Object.values(load(code)).join("\n");
+      expect(blob, `${code} stray RTL isolates`).not.toMatch(/[\u2066\u2069]/);
+    }
+  });
+
+  it("avoids gender slashes in Hebrew, Zawgyi/guillemets in Burmese, and English headings in uk/pl", () => {
+    const heBlob = Object.values(load("he")).join("\n");
+    expect(heBlob).not.toMatch(/[\u0590-\u05FF]\/[\u0590-\u05FF]/);
+
+    const myBlob = Object.values(load("my")).join("\n");
+    expect(myBlob).not.toMatch(/[«»\u1040-\u1049\u105A-\u109F]/);
+
+    for (const code of ["uk", "pl"]) {
+      const catalog = load(code);
+      expect(catalog.headingWorksCited).not.toBe("Works Cited");
+      expect(catalog.headingReferences).not.toBe("References");
+      expect(catalog.headingBibliography).not.toBe("Bibliography");
+    }
+  });
+
+  it("keeps es and es-MX distinct and aligns footerHow with marketingHow across all locales", () => {
+    const es = load("es");
+    const esMx = load("es-MX");
+    const diffs = keys.filter((k) => es[k] !== esMx[k]);
+    expect(diffs.length).toBeGreaterThanOrEqual(20);
+    expect(es.addSource).not.toBe(esMx.addSource);
+
+    for (const code of locales.active) {
+      const catalog = load(code);
+      expect(catalog.footerHow.toLowerCase(), code).toBe(catalog.marketingHow.toLowerCase());
+    }
   });
 });
 
